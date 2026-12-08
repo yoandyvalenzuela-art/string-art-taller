@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Taller de String Art</title>
+<meta name="claude:search" content="Generador de string art: subes una foto y la aplicación calcula el recorrido del hilo entre clavos en un marco circular o cuadrado, en un solo color o por capas de colores. Muestra la vista previa del tejido, la plantilla numerada de clavos a tamaño real para imprimir en PDF y la secuencia de clavos de cada capa, con un modo paso a paso que puede leer los números en voz alta. Parecido a las herramientas de thread art o arte con hilo y clavos.">
 <meta name="theme-color" content="#d7263d">
-<meta name="description" content="Crea plantillas de string art: sube una foto y obtén la plantilla de clavos a tamaño real y la secuencia de hilo.">
+<meta name="description" content="Crea plantillas de string art: sube una foto y obtén la plantilla de clavos a tamaño real y la secuencia de hilo, en un color o por capas de colores.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -25,7 +26,7 @@ h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0;text
 button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;text-align:center}
 .btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{cursor:default;background:var(--line);border-color:var(--line);color:var(--mute)}
-.mute{color:var(--mute)}.small{font-size:14px}
+.mute{color:var(--mute)}.small{font-size:14px}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -33,12 +34,12 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
 
 <header class="top">
 <style>.top{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;padding:18px max(4vw,16px);border-bottom:1px solid var(--line)}.top h1{font-size:clamp(24px,3vw,32px);font-weight:800}.top p{margin:0;color:var(--mute)}</style>
-<h1>Taller de String Art</h1><p>Foto → plantilla de clavos → secuencia de hilo a seguir</p>
+<h1>Taller de String Art</h1><p>Foto → plantilla de clavos → secuencia de hilo, en un color o por capas</p>
 </header>
 
 <main class="wrap">
 <style>
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:20px max(4vw,16px) 48px;max-width:1400px;margin:0 auto;align-items:start}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;padding:20px max(4vw,16px) 48px;max-width:1400px;margin:0 auto;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .stage{display:flex;flex-direction:column;gap:12px}
 .tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line)}
@@ -48,13 +49,15 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
 .board canvas,.board svg{display:block;width:100%;height:auto;aspect-ratio:1;background:#fff;border-radius:2px}
 .status{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;color:var(--mute);font-size:14px;max-width:820px;width:100%;margin:0 auto}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:820px;width:100%;margin:0 auto}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
-.pane{display:flex;flex-direction:column;gap:12px}.pane[hidden]{display:none}
+.pane{display:flex;flex-direction:column;gap:12px}
 .dl{display:flex;flex-wrap:wrap;gap:8px}
 .note{margin:0;color:var(--mute);font-size:15px;max-width:70ch}
 .msg{margin:0;font-size:15px;color:var(--red);min-height:1.2em}
-.seqgrid{font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:8px;background:var(--card);max-height:620px;overflow:auto}
-.seqgrid .r{display:grid;grid-template-columns:5.5em repeat(10,minmax(0,1fr));gap:4px;padding:5px 12px;border-bottom:1px solid var(--line);font-size:15px}
-.seqgrid .r:nth-child(10n){border-bottom:2px solid var(--ink)}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;vertical-align:-3px}
+.seqgrid{font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:8px;background:var(--card);max-height:640px;overflow:auto}
+.seqgrid .lh{position:sticky;top:0;z-index:1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);padding:12px;border-bottom:2px solid var(--ink);font-size:16px}
+.seqgrid .r{display:grid;grid-template-columns:5.8em repeat(10,minmax(0,1fr));gap:4px;padding:5px 12px;border-bottom:1px solid var(--line);font-size:15px}
+.seqgrid .r.t{border-bottom:2px solid var(--ink)}
 .seqgrid .r span{text-align:right}.seqgrid .r .i{color:var(--mute);text-align:left;font-size:13px;white-space:nowrap}
 @media(max-width:600px){.seqgrid .r{grid-template-columns:repeat(5,minmax(0,1fr))}.seqgrid .r .i{grid-column:1/-1}}
 .stepbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
@@ -62,6 +65,7 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
 .big{display:flex;align-items:center;gap:12px;font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(44px,7vw,76px);line-height:1;font-variant-numeric:tabular-nums}
 .big .arr{color:var(--red);font-size:.6em}.big #sto{color:var(--red)}
 .stepinfo{display:flex;flex-direction:column;gap:14px}.stepinfo p{margin:0}
+.lay{display:flex;gap:10px;align-items:center;font-weight:700}.lay .sw{width:24px;height:24px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .btn{flex:1 1 120px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--red)}
 .autos{width:5em!important;display:inline-block}
@@ -87,7 +91,7 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
    <button class="btn" id="pdffull">PDF en una sola hoja (imprenta)</button>
   </div>
   <p class="msg" id="msg1"></p>
-  <p class="note">El PDF A4 trae una hoja resumen con el mapa de montaje, la plantilla a escala 1:1 repartida en hojas que se solapan 1 cm y la secuencia completa. Imprime al 100 % («tamaño real», sin ajustar a la página) y comprueba la regla de 5 cm de cada hoja. Pega las hojas alineando las cruces grises, fija la plantilla sobre la madera y clava encima de cada cruz. El clavo 1 va marcado en rojo.</p>
+  <p class="note">El PDF A4 trae una hoja resumen con el mapa de montaje y los colores, la plantilla a escala 1:1 repartida en hojas que se solapan 1 cm y la secuencia de cada capa. Imprime al 100 % («tamaño real», sin ajustar a la página) y comprueba la regla de 5 cm de cada hoja. Pega las hojas alineando las cruces grises, fija la plantilla sobre la madera y clava encima de cada cruz. El clavo 1 va marcado en rojo.</p>
  </div>
 
  <div class="pane" id="p-seq" hidden>
@@ -105,9 +109,10 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
   <div class="stepbox">
    <div class="board"><canvas id="stepc" width="800" height="800" aria-label="Hilo actual resaltado"></canvas></div>
    <div class="stepinfo">
+    <p class="lay" id="slay"></p>
     <p class="mute">Paso <b id="sk">1</b> de <span id="sn">0</span></p>
     <div class="big" aria-live="polite"><span id="sfrom">1</span><span class="arr">→</span><span id="sto">2</span></div>
-    <p class="mute">Lleva el hilo del clavo negro al clavo rojo, rodéalo y sigue.</p>
+    <p class="mute" id="snote">Lleva el hilo del clavo negro al clavo rojo, rodéalo y sigue.</p>
     <div class="row"><button class="btn" id="sprev">← Anterior</button><button class="btn pri" id="snext">Siguiente →</button></div>
     <input type="range" id="sjump" min="1" max="1" value="1" aria-label="Ir a un paso">
     <label class="chk"><input type="checkbox" id="voice"> Leer el clavo siguiente en voz alta</label>
@@ -123,14 +128,22 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
 .panel{display:flex;flex-direction:column;gap:16px}
 .grp{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .grp h2{font-size:17px;font-weight:600}
-.f{display:flex;flex-direction:column;gap:2px}.f label{display:flex;justify-content:space-between;gap:8px;font-size:15px}.f output{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.f{display:flex;flex-direction:column;gap:2px}.f label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.f output{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 .f small{color:var(--mute);font-size:13px}
 input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
 input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:16px}
+.f label input[type=number]{width:6.5em;text-align:right;font-weight:700;padding:6px 8px}
+input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:6px;padding:3px;background:var(--card);cursor:pointer;flex:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg label{display:flex;justify-content:center;align-items:center;min-height:44px;cursor:pointer;font-weight:700}
+.seg label{display:flex;justify-content:center;align-items:center;min-height:44px;cursor:pointer;font-weight:700;text-align:center;padding:0 6px}
 .seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(input:checked){background:var(--ink);color:var(--bg)}.seg label:has(input:focus-visible){outline:3px solid var(--red)}
 .crop{width:100%;aspect-ratio:1;border-radius:6px;touch-action:none;cursor:grab;background:#eee;display:block}
+.crow{display:flex;align-items:center;gap:10px}.crow span{flex:1}
+.pal{display:flex;flex-direction:column;gap:6px}
+.pc{display:flex;align-items:center;gap:10px}.pc span{flex:1;font-size:15px}.pc b{color:var(--mute);font-size:13px;width:1.4em}
+.x{width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;flex:none}.x:disabled{opacity:.35;cursor:default}
+.bgp{display:flex;gap:6px;flex-wrap:wrap}.bgp button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.bgp button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.cn{margin:0;font-size:14px;padding:8px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}.cn.bad{border-color:var(--red);color:var(--red)}
 .act{display:grid;grid-template-columns:2fr 1fr;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--bg)}
 </style>
  <div class="grp">
@@ -143,19 +156,38 @@ input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--line);bord
   <div class="f"><label for="bright">Brillo <output id="o-bright"></output></label><input type="range" id="bright" min="-80" max="80" step="1" value="0"></div>
  </div>
  <div class="grp">
-  <h2>2. Marco y clavos</h2>
+  <h2>2. Colores</h2>
+  <div class="seg" role="radiogroup" aria-label="Modo de color">
+   <label><input type="radio" name="mode" value="mono" checked>Un color</label>
+   <label><input type="radio" name="mode" value="color">Capas de color</label>
+  </div>
+  <div class="crow" id="monoBox"><input type="color" id="thread" value="#18161a" aria-label="Color del hilo"><span>Color del hilo</span></div>
+  <div id="colorBox" class="pal" hidden>
+   <div class="pal" id="pal"></div>
+   <div class="row"><button class="btn" id="addc">Añadir color</button></div>
+   <div class="row"><button class="btn" id="autoc">Sacar colores de la foto</button><select id="ncol" aria-label="Cuántos colores" class="btn" style="flex:0 0 auto">
+    <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option></select></div>
+   <small class="mute">Usa colores que existan en hilo. Se tejen en el orden de la lista final: primero los más parecidos al fondo, los de más contraste encima.</small>
+  </div>
+  <div class="crow"><input type="color" id="bg" value="#ffffff" aria-label="Color del fondo"><span>Color del fondo (tablero o lienzo)</span></div>
+  <div class="bgp" id="bgp"></div>
+  <p class="cn" id="cnote"></p>
+  <button class="btn" id="bestbg">Elegir el fondo con más contraste</button>
+ </div>
+ <div class="grp">
+  <h2>3. Marco y clavos</h2>
   <div class="seg" role="radiogroup" aria-label="Forma del marco">
    <label><input type="radio" name="shape" value="circle" checked>Círculo</label>
    <label><input type="radio" name="shape" value="square">Cuadrado</label>
   </div>
-  <div class="f"><label for="size">Tamaño del marco (cm)</label><input type="number" id="size" min="10" max="200" value="50"><small>Diámetro del círculo o lado del cuadrado.</small></div>
-  <div class="f"><label for="nails">Clavos <output id="o-nails"></output></label><input type="range" id="nails" min="100" max="360" step="4" value="240"><small id="spacing"></small></div>
+  <div class="f"><label for="size">Tamaño del marco (cm)</label><input type="number" id="size" min="10" max="300" value="50"><small>Diámetro del círculo o lado del cuadrado.</small></div>
+  <div class="f"><label for="nailsN">Clavos <input type="number" id="nailsN" min="20" max="1000" value="240"></label><input type="range" id="nails" min="20" max="1000" step="1" value="240" aria-label="Clavos"><small id="spacing"></small></div>
  </div>
  <div class="grp">
-  <h2>3. Hilo</h2>
-  <div class="f"><label for="lines">Número de hilos <output id="o-lines"></output></label><input type="range" id="lines" min="500" max="6000" step="100" value="3000"></div>
-  <div class="f"><label for="weight">Intensidad de cada hilo <output id="o-weight"></output></label><input type="range" id="weight" min="10" max="80" step="1" value="30"><small>Más alto si usas hilo grueso; más bajo con hilo fino.</small></div>
-  <div class="f"><label for="gap">Salto mínimo entre clavos <output id="o-gap"></output></label><input type="range" id="gap" min="1" max="40" step="1" value="15"></div>
+  <h2>4. Hilo</h2>
+  <div class="f"><label for="linesN">Número de hilos <input type="number" id="linesN" min="50" max="30000" value="3000"></label><input type="range" id="lines" min="50" max="30000" step="50" value="3000" aria-label="Número de hilos"><small id="linesnote">En capas de color se reparten entre los colores.</small></div>
+  <div class="f"><label for="weight">Intensidad de cada hilo <output id="o-weight"></output></label><input type="range" id="weight" min="5" max="100" step="1" value="30"><small>Más alto si usas hilo grueso; más bajo con hilo fino.</small></div>
+  <div class="f"><label for="gap">Salto mínimo entre clavos <output id="o-gap"></output></label><input type="range" id="gap" min="1" max="100" step="1" value="15"></div>
  </div>
  <div class="act"><button class="btn pri" id="gen">Generar</button><button class="btn" id="stop" disabled>Detener</button></div>
 </aside>
@@ -165,135 +197,207 @@ input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--line);bord
 <script>
 {
 const $=id=>document.getElementById(id);
-const N=400, KEY='stringart-v1';
-let src=null,zoom=1,panX=0,panY=0,seq=[],pts=null,params=null,worker=null,step=1,autoT=null;
+const N=400,KEY='stringart-v2',HEX=/^#[0-9a-f]{6}$/i;
+let src=null,zoom=1,panX=0,panY=0,layers=[],pts=null,params=null,worker=null,step=1,autoT=null,maps=null,lastDraw=0;
+let pal=['#f2b705','#d7263d','#2a6fdb','#1b1f3b'];
 const out=$('out'),octx=out.getContext('2d'),crop=$('crop'),cctx=crop.getContext('2d'),stepc=$('stepc'),sctx=stepc.getContext('2d');
+const hex2=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const toHex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+const NAMES=[['negro',[22,22,24]],['blanco',[245,245,242]],['gris',[128,128,128]],['gris claro',[195,195,195]],['rojo',[205,30,45]],['granate',[115,20,35]],['naranja',[240,130,30]],['amarillo',[245,205,30]],['amarillo claro',[252,236,120]],['verde',[45,150,65]],['verde oscuro',[20,80,45]],['verde lima',[160,210,60]],['azul',[40,90,210]],['azul marino',[22,30,75]],['celeste',[120,185,235]],['turquesa',[30,170,170]],['morado',[115,50,150]],['lila',[180,150,210]],['rosa',[240,140,180]],['fucsia',[220,40,140]],['marrón',[115,70,40]],['beige',[225,200,160]],['dorado',[200,160,60]],['piel',[230,180,150]]];
+const cname=h=>{const c=hex2(h);let b=NAMES[0],bd=1e9;for(const n of NAMES){const d=d2(c,n[1]);if(d<bd){bd=d;b=n}}return b[0]};
+const clampInt=(v,a,b,d)=>{v=Math.round(+v);return isFinite(v)&&v>0?Math.max(a,Math.min(b,v)):d};
+const fmt=n=>n.toLocaleString('es');
+const BGS=[['blanco','#ffffff'],['crudo','#f1e9d8'],['madera','#c9a27a'],['gris','#8c8c8c'],['azul noche','#1b2340'],['negro','#141414']];
+const lum=h=>{const c=hex2(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const threadCols=p=>(p.mode==='mono'?[p.thread]:p.palette).filter(h=>HEX.test(h));
+function contrastNote(){const p=getP(),cs=threadCols(p);if(!cs.length)return;const r=cs.map(c=>[c,ratio(c,p.bg)]),min=Math.min(...r.map(x=>x[1])),low=r.filter(x=>x[1]<1.6),el=$('cnote');
+ el.className='cn'+(low.length?' bad':'');el.textContent=low.length?'⚠ Poco contraste: el hilo '+low.map(x=>cname(x[0])).join(', ')+' casi no se verá sobre este fondo.':min<2.5?'Contraste medio (mínimo '+min.toFixed(1)+':1): se verá, pero suave.':'Buen contraste entre hilo y fondo (mínimo '+min.toFixed(1)+':1).';
+ document.querySelectorAll('#bgp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===p.bg))}
+function setBg(c){$('bg').value=c;contrastNote();$('st').textContent='Fondo cambiado. Pulsa Generar para recalcular con este fondo.'}
 
 function sample(){const c=document.createElement('canvas');c.width=c.height=600;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,600,600);
- const r=g.createRadialGradient(220,200,10,300,300,260);r.addColorStop(0,'#fafafa');r.addColorStop(.5,'#8a8a8a');r.addColorStop(1,'#0e0e0e');g.fillStyle=r;g.beginPath();g.arc(300,300,215,0,7);g.fill();return c}
+ const r=g.createRadialGradient(225,205,10,300,300,250);r.addColorStop(0,'#fff6c4');r.addColorStop(.3,'#f2b705');r.addColorStop(.62,'#d7263d');r.addColorStop(.85,'#2a3f8f');r.addColorStop(1,'#12142b');g.fillStyle=r;g.beginPath();g.arc(300,300,215,0,7);g.fill();return c}
 
-function getP(){return{shape:document.querySelector('input[name=shape]:checked').value,size:Math.max(10,+$('size').value||50),nails:+$('nails').value,lines:+$('lines').value,weight:+$('weight').value,gap:+$('gap').value,contrast:+$('contrast').value,bright:+$('bright').value}}
-function setControls(p){for(const k of['size','nails','lines','weight','gap','contrast','bright'])if(p[k]!=null)$(k).value=p[k];const r=document.querySelector('input[name=shape][value='+p.shape+']');if(r)r.checked=true;labels()}
-function labels(){const p=getP();$('o-zoom').textContent=zoom.toFixed(2)+'×';$('o-contrast').textContent=p.contrast.toFixed(2);$('o-bright').textContent=p.bright;$('o-nails').textContent=p.nails;$('o-lines').textContent=p.lines.toLocaleString('es');$('o-weight').textContent=p.weight;$('o-gap').textContent=p.gap+' clavos';
- const mm=(p.shape==='circle'?Math.PI*p.size*10:4*p.size*10)/p.nails;$('spacing').textContent='Separación entre clavos: '+mm.toFixed(1)+' mm'}
+function getP(){const mode=document.querySelector('input[name=mode]:checked').value;return{mode,shape:document.querySelector('input[name=shape]:checked').value,size:clampInt($('size').value,10,300,50),nails:clampInt($('nailsN').value,20,1000,240),lines:clampInt($('linesN').value,50,30000,3000),weight:+$('weight').value,gap:+$('gap').value,contrast:+$('contrast').value,bright:+$('bright').value,thread:$('thread').value,bg:$('bg').value,palette:pal.slice()}}
+function setControls(p){for(const k of['size','weight','gap','contrast','bright'])if(p[k]!=null)$(k).value=p[k];$('nailsN').value=$('nails').value=p.nails;$('linesN').value=$('lines').value=p.lines;
+ for(const k of['thread','bg'])if(HEX.test(p[k]||''))$(k).value=p[k];if(Array.isArray(p.palette)){const v=p.palette.filter(h=>HEX.test(h));if(v.length)pal=v.slice(0,8)}
+ for(const[n,v]of[['shape',p.shape],['mode',p.mode||'mono']]){const r=document.querySelector('input[name='+n+'][value='+v+']');if(r)r.checked=true}renderPal();labels()}
+function labels(){const p=getP();$('o-zoom').textContent=zoom.toFixed(2)+'×';$('o-contrast').textContent=p.contrast.toFixed(2);$('o-bright').textContent=p.bright;$('o-weight').textContent=p.weight;$('o-gap').textContent=p.gap+' clavos';
+ const mm=(p.shape==='circle'?Math.PI*p.size*10:4*p.size*10)/p.nails;$('spacing').textContent='Separación entre clavos: '+mm.toFixed(1)+' mm'+(mm<3?' · muy juntos, cuesta clavarlos':'');
+ contrastNote();$('monoBox').hidden=p.mode!=='mono';$('colorBox').hidden=p.mode==='mono';$('linesnote').hidden=p.mode==='mono'}
+function renderPal(){setTimeout(contrastNote);$('pal').innerHTML=pal.map((c,i)=>'<div class="pc"><b>'+(i+1)+'</b><input type="color" value="'+c+'" data-i="'+i+'" aria-label="Color '+(i+1)+'"><span>'+cname(c)+'</span><button class="x" data-x="'+i+'" aria-label="Quitar color"'+(pal.length<2?' disabled':'')+'>✕</button></div>').join('');$('addc').disabled=pal.length>=8}
 
 function nailPts(shape,n){const a=new Float32Array(2*n),M=N-1;for(let i=0;i<n;i++){let x,y;if(shape==='circle'){const t=-Math.PI/2+i*2*Math.PI/n;x=M/2+M/2*Math.cos(t);y=M/2+M/2*Math.sin(t)}else{const t=i*4/n,s=Math.floor(t),f=t-s;[x,y]=s===0?[f*M,0]:s===1?[M,f*M]:s===2?[M-f*M,M]:[0,M-f*M]}a[2*i]=x;a[2*i+1]=y}return a}
 
 function drawCrop(){const p=getP(),c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,N,N);
  const w=src.width,h=src.height,base=Math.min(w,h)/zoom,sx=(w-base)/2+panX*w,sy=(h-base)/2+panY*h;g.drawImage(src,sx,sy,base,base,0,0,N,N);
- const d=g.getImageData(0,0,N,N),px=d.data,dark=new Float32Array(N*N),M=(N-1)/2;
- for(let i=0;i<N*N;i++){let v=.299*px[4*i]+.587*px[4*i+1]+.114*px[4*i+2];v=(v-128)*p.contrast+128+p.bright;v=v<0?0:v>255?255:v;
-  let inside=true;if(p.shape==='circle'){const dx=i%N-M,dy=((i/N)|0)-M;inside=dx*dx+dy*dy<=M*M}
-  dark[i]=inside?255-v:0;const q=inside?v:v*.25+150;px[4*i]=px[4*i+1]=px[4*i+2]=q;px[4*i+3]=255}
- g.putImageData(d,0,0);cctx.drawImage(c,0,0,crop.width,crop.height);return dark}
+ const d=g.getImageData(0,0,N,N),px=d.data,rgb=new Float32Array(3*N*N),mask=new Uint8Array(N*N),M=(N-1)/2,mono=p.mode==='mono',adj=v=>{v=(v-128)*p.contrast+128+p.bright;return v<0?0:v>255?255:v};
+ for(let i=0;i<N*N;i++){let inside=true;if(p.shape==='circle'){const dx=i%N-M,dy=((i/N)|0)-M;inside=dx*dx+dy*dy<=M*M}mask[i]=inside?1:0;
+  let r=adj(px[4*i]),gg=adj(px[4*i+1]),b=adj(px[4*i+2]);if(mono){r=gg=b=.299*r+.587*gg+.114*b}
+  rgb[3*i]=r;rgb[3*i+1]=gg;rgb[3*i+2]=b;const f=inside?1:.3,o=inside?0:150;px[4*i]=r*f+o;px[4*i+1]=gg*f+o;px[4*i+2]=b*f+o;px[4*i+3]=255}
+ g.putImageData(d,0,0);cctx.drawImage(c,0,0,crop.width,crop.height);return{rgb,mask}}
 
-function workerFn(){self.onmessage=e=>{const{dark,N,pts,lines,weight,gap,sq}=e.data,n=pts.length/2,M=N-1;let cur=0,sent=0;const seq=[0],recent=[];
+// Mapa de "cuánto hilo de cada color" necesita cada píxel: proyección del color del píxel sobre la recta fondo→color del hilo.
+function layerMaps(img,p){const B=hex2(p.bg),mono=p.mode==='mono',cols=(mono?[p.thread]:p.palette).filter((h,i,a)=>HEX.test(h)&&a.indexOf(h)===i),
+ V=cols.map(h=>{const c=hex2(h);return[c[0]-B[0],c[1]-B[1],c[2]-B[2]]}),VV=V.map(v=>v[0]*v[0]+v[1]*v[1]+v[2]*v[2]),S2=2*55*55,dk=cols.map(()=>new Float32Array(N*N)),w=new Float32Array(cols.length);
+ for(let i=0;i<N*N;i++){if(!img.mask[i])continue;const x0=img.rgb[3*i]-B[0],x1=img.rgb[3*i+1]-B[1],x2=img.rgb[3*i+2]-B[2];let sum=0;
+  for(let c=0;c<cols.length;c++){w[c]=0;if(VV[c]<900)continue;const v=V[c];let t=(x0*v[0]+x1*v[1]+x2*v[2])/VV[c];t=t<0?0:t>1?1:t;
+   if(mono)w[c]=t;else{const r=(x0-t*v[0])**2+(x1-t*v[1])**2+(x2-t*v[2])**2;w[c]=t*Math.exp(-r/S2)}sum+=w[c]}
+  const k=sum>1?1/sum:1;for(let c=0;c<cols.length;c++)dk[c][i]=255*w[c]*k}
+ return cols.map((h,c)=>{let s=0;const a=dk[c];for(let i=0;i<a.length;i++)s+=a[i];return{color:h,dark:a,mass:s,dist:VV[c]}})}
+
+function autoPalette(k){const img=drawCrop(),B=hex2($('bg').value),S=[];for(let i=0;i<N*N;i+=3){if(!img.mask[i])continue;const x=[img.rgb[3*i],img.rgb[3*i+1],img.rgb[3*i+2]];if(d2(x,B)>2500)S.push(x)}
+ if(S.length<k*10)return null;let C=[S.reduce((a,b)=>a[0]+a[1]+a[2]<b[0]+b[1]+b[2]?a:b).slice()];
+ while(C.length<k){let bx=S[0],bd=-1;for(let j=0;j<S.length;j+=5){let m=1e9;for(const c of C)m=Math.min(m,d2(S[j],c));if(m>bd){bd=m;bx=S[j]}}C.push(bx.slice())}
+ for(let it=0;it<12;it++){const acc=C.map(()=>[0,0,0,0]);for(const x of S){let b=0,bd=1e9;for(let ci=0;ci<C.length;ci++){const d=d2(x,C[ci]);if(d<bd){bd=d;b=ci}}const a=acc[b];a[0]+=x[0];a[1]+=x[1];a[2]+=x[2];a[3]++}
+  C=C.map((c,ci)=>acc[ci][3]?[acc[ci][0]/acc[ci][3],acc[ci][1]/acc[ci][3],acc[ci][2]/acc[ci][3]]:c)}
+ return C.map(toHex)}
+
+function workerFn(){self.onmessage=e=>{const{dark,N,pts,lines,weight,gap,sq}=e.data,n=pts.length/2,M=N-1,G=Math.max(1,Math.min(gap,Math.floor(n/2)-1));let cur=0,sent=0;const seq=[0],recent=[],RL=Math.max(0,Math.min(12,Math.floor(n/8)));
  for(let k=0;k<lines;k++){const x0=pts[2*cur],y0=pts[2*cur+1];let best=-1,bs=-1;
-  for(let j=0;j<n;j++){let dd=Math.abs(j-cur);dd=Math.min(dd,n-dd);if(dd<gap||recent.indexOf(j)>=0)continue;const x1=pts[2*j],y1=pts[2*j+1];
+  for(let j=0;j<n;j++){let dd=Math.abs(j-cur);dd=Math.min(dd,n-dd);if(dd<G||recent.indexOf(j)>=0)continue;const x1=pts[2*j],y1=pts[2*j+1];
    if(sq&&((Math.abs(x1-x0)<.5&&(x0<.5||x0>M-.5))||(Math.abs(y1-y0)<.5&&(y0<.5||y0>M-.5))))continue;
    const L=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;if(L<2)continue;const sx=(x1-x0)/L,sy=(y1-y0)/L;let x=x0+.5,y=y0+.5,s=0;
    for(let t=0;t<=L;t++){s+=dark[(y|0)*N+(x|0)];x+=sx;y+=sy}s/=L+1;if(s>bs){bs=s;best=j}}
+  if(best<0&&recent.length){recent.length=0;k--;continue}
   if(best<0||bs<1)break;
   const x1=pts[2*best],y1=pts[2*best+1],L=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0,sx=(x1-x0)/L,sy=(y1-y0)/L;let x=x0+.5,y=y0+.5;
   for(let t=0;t<=L;t++){const i=(y|0)*N+(x|0);dark[i]=Math.max(0,dark[i]-weight);x+=sx;y+=sy}
-  recent.push(cur);if(recent.length>12)recent.shift();cur=best;seq.push(best);
+  if(RL){recent.push(cur);if(recent.length>RL)recent.shift()}cur=best;seq.push(best);
   if(k%40===0){postMessage({t:'p',add:seq.slice(sent),k:k+1});sent=seq.length}}
  postMessage({t:'d',add:seq.slice(sent),k:seq.length-1})}}
 const wurl=URL.createObjectURL(new Blob(['('+workerFn.toString()+')()'],{type:'text/javascript'}));
 
-function drawLines(ctx,W,upto,hi){const m=W*.025,sc=(W-2*m)/(N-1),X=i=>m+pts[2*i]*sc,Y=i=>m+pts[2*i+1]*sc;
- ctx.fillStyle='#fff';ctx.fillRect(0,0,W,W);ctx.strokeStyle='rgba(22,20,24,'+Math.min(.85,params.weight/255*1.3)+')';ctx.lineWidth=Math.max(.6,W/1100);
- const n=Math.min(upto,seq.length);for(let i=1;i<n;i++){const a=seq[i-1],b=seq[i];ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(b),Y(b));ctx.stroke()}
- ctx.fillStyle='#9a7a48';const r=Math.max(1.2,W/650);for(let i=0;i<pts.length/2;i++){ctx.beginPath();ctx.arc(X(i),Y(i),r,0,7);ctx.fill()}
- if(hi!=null&&hi>0&&hi<seq.length){const a=seq[hi-1],b=seq[hi];ctx.strokeStyle='#d7263d';ctx.lineWidth=W/200;ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(b),Y(b));ctx.stroke();
-  ctx.fillStyle='#18161a';ctx.beginPath();ctx.arc(X(a),Y(a),W/80,0,7);ctx.fill();ctx.fillStyle='#d7263d';ctx.beginPath();ctx.arc(X(b),Y(b),W/80,0,7);ctx.fill()}}
+function drawAll(ctx,W,li,ii){const m=W*.025,sc=(W-2*m)/(N-1),X=k=>m+pts[2*k]*sc,Y=k=>m+pts[2*k+1]*sc,a=Math.min(.85,params.weight/255*1.3),n=pts.length/2;
+ ctx.fillStyle=params.bg;ctx.fillRect(0,0,W,W);ctx.lineWidth=Math.max(.6,W/1100);
+ layers.forEach((L,l)=>{const cnt=li==null||l<li?L.seq.length:l===li?ii+1:0;if(cnt<2)return;ctx.strokeStyle='rgba('+hex2(L.color)+','+a+')';
+  for(let i=1;i<cnt;i++){const p=L.seq[i-1],q=L.seq[i];ctx.beginPath();ctx.moveTo(X(p),Y(p));ctx.lineTo(X(q),Y(q));ctx.stroke()}});
+ ctx.fillStyle='#9a7a48';const r=Math.max(.8,Math.min(W/650,Math.PI*W/n*.25));for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(X(i),Y(i),r,0,7);ctx.fill()}
+ if(li!=null){const L=layers[li],p=L.seq[ii-1],q=L.seq[ii],dark=d2(hex2(params.bg),[0,0,0])<3*90*90;ctx.lineCap='round';
+  ctx.strokeStyle=dark?'#ffffff':'#18161a';ctx.lineWidth=W/110;ctx.beginPath();ctx.moveTo(X(p),Y(p));ctx.lineTo(X(q),Y(q));ctx.stroke();
+  ctx.strokeStyle=L.color;ctx.lineWidth=W/190;ctx.stroke();ctx.lineCap='butt';
+  ctx.fillStyle=dark?'#ffffff':'#18161a';ctx.beginPath();ctx.arc(X(p),Y(p),W/75,0,7);ctx.fill();
+  ctx.fillStyle='#d7263d';ctx.strokeStyle='#fff';ctx.lineWidth=W/300;ctx.beginPath();ctx.arc(X(q),Y(q),W/70,0,7);ctx.fill();ctx.stroke()}}
 
-function threadM(){const k=params.size*10/(N-1);let L=0;for(let i=1;i<seq.length;i++){const a=seq[i-1],b=seq[i];L+=Math.hypot(pts[2*a]-pts[2*b],pts[2*a+1]-pts[2*b+1])}return L*k/1000}
-function stats(){const m=threadM();$('stats').textContent=params.nails+' clavos · '+(seq.length-1).toLocaleString('es')+' hilos · ≈ '+Math.ceil(m*1.1).toLocaleString('es')+' m de hilo (con 10 % extra)'}
+function lenM(L){const k=params.size*10/(N-1);let s=0;for(let i=1;i<L.seq.length;i++){const a=L.seq[i-1],b=L.seq[i];s+=Math.hypot(pts[2*a]-pts[2*b],pts[2*a+1]-pts[2*b+1])}return s*k/1000}
+const totalSteps=()=>layers.reduce((s,L)=>s+Math.max(0,L.seq.length-1),0);
+const totalM=()=>layers.reduce((s,L)=>s+lenM(L),0);
+function stats(){$('stats').textContent=(layers.length>1?layers.length+' capas · ':'')+params.nails+' clavos · '+fmt(totalSteps())+' hilos · ≈ '+fmt(Math.ceil(totalM()*1.1))+' m de hilo (con 10 % extra)'}
 
-function generate(){stopAuto();if(worker)worker.terminate();const p=getP(),dark=drawCrop();params=p;pts=nailPts(p.shape,p.nails);seq=[];step=1;
- $('gen').disabled=true;$('stop').disabled=false;$('bar').style.width='0';$('st').textContent='Calculando…';
- worker=new Worker(wurl);worker.onmessage=e=>{const m=e.data;for(const v of m.add)seq.push(v);drawLines(octx,1000,seq.length);$('bar').style.width=Math.min(100,100*m.k/p.lines)+'%';
-  $('st').textContent='Calculando… '+m.k.toLocaleString('es')+' de '+p.lines.toLocaleString('es')+' hilos';stats();if(m.t==='d')done()};
- worker.postMessage({dark,N,pts,lines:p.lines,weight:p.weight,gap:p.gap,sq:p.shape==='square'},[dark.buffer])}
-function done(){if(worker){worker.terminate();worker=null}$('gen').disabled=false;$('stop').disabled=true;$('bar').style.width='100%';$('st').textContent='Listo: revisa la plantilla y la secuencia';finish();save()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({params,seq,step}))}catch(e){}}
+function generate(){stopAuto();if(worker)worker.terminate();const p=getP(),img=drawCrop();params=p;pts=nailPts(p.shape,p.nails);step=1;
+ let ms=layerMaps(img,p).filter(x=>x.mass>0);const T0=ms.reduce((s,x)=>s+x.mass,0);ms=ms.filter(x=>x.mass>T0*.01);
+ if(!ms.length){layers=[];$('st').textContent='Nada que tejer: el hilo es del mismo color que el fondo o la imagen está vacía.';return}
+ ms.sort((a,b)=>a.dist-b.dist);const T=ms.reduce((s,x)=>s+x.mass,0);ms.forEach(x=>x.lines=ms.length===1?p.lines:Math.max(Math.round(p.lines*.04),Math.round(p.lines*x.mass/T)));
+ maps=ms;layers=ms.map(x=>({color:x.color,seq:[]}));$('gen').disabled=true;$('stop').disabled=false;$('bar').style.width='0';$('st').textContent='Calculando…';
+ worker=new Worker(wurl);run(0)}
+function run(li){if(li>=maps.length)return done();const m=maps[li],L=layers[li],before=maps.slice(0,li).reduce((s,x)=>s+x.lines,0),tot=maps.reduce((s,x)=>s+x.lines,0);
+ worker.onmessage=e=>{const d=e.data;for(const v of d.add)L.seq.push(v);const now=performance.now();if(d.t==='d'||now-lastDraw>180){drawAll(octx,1000);stats();lastDraw=now}
+  $('bar').style.width=Math.min(100,100*(before+d.k)/tot)+'%';$('st').textContent='Calculando'+(maps.length>1?' capa '+(li+1)+' de '+maps.length+' ('+cname(L.color)+')':'')+'… '+fmt(before+d.k)+' de '+fmt(tot)+' hilos';if(d.t==='d')run(li+1)};
+ worker.postMessage({dark:m.dark,N,pts,lines:m.lines,weight:params.weight,gap:params.gap,sq:params.shape==='square'},[m.dark.buffer])}
+function done(){if(worker){worker.terminate();worker=null}maps=null;layers=layers.filter(L=>L.seq.length>1);$('gen').disabled=false;$('stop').disabled=true;$('bar').style.width='100%';$('st').textContent='Listo: revisa la plantilla y la secuencia';if(layers.length){finish();save()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({params,layers,step}))}catch(e){}}
 
 function outward(i){const x=pts[2*i],y=pts[2*i+1],M=N-1;if(params.shape==='circle'){const dx=x-M/2,dy=y-M/2,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
  let ox=0,oy=0;if(x<.5)ox=-1;if(x>M-.5)ox=1;if(y<.5)oy=-1;if(y>M-.5)oy=1;const l=Math.hypot(ox,oy)||1;return[ox/l,oy/l]}
 const mmOf=i=>{const k=params.size*10/(N-1);return[pts[2*i]*k,pts[2*i+1]*k]};
+const spacingMM=()=>(params.shape==='circle'?Math.PI*params.size*10:4*params.size*10)/(pts.length/2);
+const nice=k=>[1,2,5,10,20,25,50,100].find(x=>x>=k)||100;
 function outline(){const S=params.size*10,o=[];if(params.shape==='circle'){for(let t=0;t<=720;t++){const a=t*Math.PI/360;o.push([S/2+S/2*Math.cos(a),S/2+S/2*Math.sin(a)])}}else{for(let t=0;t<=800;t++){const u=t/200,s=Math.min(3,Math.floor(u)),f=u-s;o.push(s===0?[f*S,0]:s===1?[S,f*S]:s===2?[S-f*S,S]:[0,S-f*S])}}return o}
+const layerName=(L,l)=>'Capa '+(l+1)+' · '+cname(L.color);
 
-function finish(){drawLines(octx,1000,seq.length);stats();
- const S=params.size*10,n=pts.length/2,every=n>200?5:n>120?2:1;let h='<rect x="-20" y="-20" width="'+(S+40)+'" height="'+(S+40)+'" fill="#fff"/>';
+function finish(){drawAll(octx,1000);stats();
+ const S=params.size*10,n=pts.length/2,every=nice(n/48),r=Math.min(S/300,spacingMM()*.3);let h='<rect x="-20" y="-20" width="'+(S+40)+'" height="'+(S+40)+'" fill="#fff"/>';
  h+='<polyline fill="none" stroke="#bbb" stroke-width="'+S/700+'" points="'+outline().map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/>';
- for(let i=0;i<n;i++){const[x,y]=mmOf(i),[ux,uy]=outward(i),c=i===0?'#d7263d':'#18161a';h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(S/300)+'" fill="'+c+'"/>';
+ for(let i=0;i<n;i++){const[x,y]=mmOf(i),[ux,uy]=outward(i),c=i===0?'#d7263d':'#18161a';h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(i===0?r*1.6:r).toFixed(2)+'" fill="'+c+'"/>';
   if(i%every===0)h+='<text x="'+(x+ux*S/45).toFixed(1)+'" y="'+(y+uy*S/45+S/220).toFixed(1)+'" font-size="'+(S/80)+'" text-anchor="middle" fill="'+c+'" font-family="Atkinson Hyperlegible,sans-serif">'+(i+1)+'</text>'}
  const t=$('tpl');t.setAttribute('viewBox','-20 -20 '+(S+40)+' '+(S+40));t.innerHTML=h;
- const rows=[];for(let i=0;i<seq.length;i+=10){const a=seq.slice(i,i+10);rows.push('<div class="r"><span class="i">'+(i+1)+'–'+(i+a.length)+'</span>'+a.map(v=>'<span>'+(v+1)+'</span>').join('')+'</div>')}
- $('seqgrid').innerHTML=rows.join('');
- $('seqhead').textContent='Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm, '+params.nails+' clavos, '+(seq.length-1).toLocaleString('es')+' hilos. Ata el hilo en el clavo '+(seq[0]+1)+' y sigue los números en orden. Clavo 1 = '+(params.shape==='circle'?'arriba del todo':'esquina superior izquierda')+', numeración en el sentido de las agujas del reloj.';
- $('sjump').max=Math.max(1,seq.length-1);$('sn').textContent=(seq.length-1).toLocaleString('es');showStep()}
+ $('seqgrid').innerHTML=layers.map((L,l)=>{const rows=[];for(let i=0;i<L.seq.length;i+=10){const a=L.seq.slice(i,i+10);rows.push('<div class="r'+((i/10)%10===9?' t':'')+'"><span class="i">'+(i+1)+'–'+(i+a.length)+'</span>'+a.map(v=>'<span>'+(v+1)+'</span>').join('')+'</div>')}
+  return '<h3 class="lh"><i class="sw" style="background:'+L.color+'"></i>'+layerName(L,l)+' · '+fmt(L.seq.length-1)+' hilos · ≈ '+fmt(Math.ceil(lenM(L)*1.1))+' m · empieza en el clavo '+(L.seq[0]+1)+'</h3>'+rows.join('')}).join('');
+ $('seqhead').textContent='Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm, '+params.nails+' clavos, '+fmt(totalSteps())+' hilos. '+(layers.length>1?'Teje las capas en este orden: '+layers.map((L,l)=>(l+1)+' '+cname(L.color)).join(', ')+'. ':'')+'En cada capa ata el hilo en el primer clavo y sigue los números en orden. Clavo 1 = '+(params.shape==='circle'?'arriba del todo':'esquina superior izquierda')+', numeración en el sentido de las agujas del reloj.';
+ showStep()}
 
-function showStep(){if(seq.length<2)return;step=Math.max(1,Math.min(seq.length-1,step));$('sk').textContent=step.toLocaleString('es');$('sfrom').textContent=seq[step-1]+1;$('sto').textContent=seq[step]+1;$('sjump').value=step;drawLines(sctx,800,step+1,step)}
-function go(d){step+=d;showStep();save();if($('voice').checked&&seq[step]!=null)say(String(seq[step]+1))}
+function locate(g){for(let l=0;l<layers.length;l++){const n=layers[l].seq.length-1;if(g<=n)return[l,g];g-=n}const l=layers.length-1;return[l,layers[l].seq.length-1]}
+function showStep(){const T=totalSteps();if(T<1)return;step=Math.max(1,Math.min(T,step));const[l,i]=locate(step),L=layers[l];
+ $('slay').innerHTML='<i class="sw" style="background:'+L.color+'"></i>'+(layers.length>1?layerName(L,l)+' (de '+layers.length+')':'Hilo '+cname(L.color))+' · paso '+fmt(i)+' de '+fmt(L.seq.length-1);
+ $('sk').textContent=fmt(step);$('sn').textContent=fmt(T);$('sfrom').textContent=L.seq[i-1]+1;$('sto').textContent=L.seq[i]+1;$('sjump').max=T;$('sjump').value=step;
+ $('snote').textContent=i===1?'Empieza '+(layers.length>1?'esta capa':'')+': ata el hilo '+cname(L.color)+' en el clavo '+(L.seq[0]+1)+' y llévalo al clavo rojo.':'Lleva el hilo del clavo oscuro al clavo rojo, rodéalo y sigue.';
+ drawAll(sctx,800,l,i)}
+function go(d){if(!layers.length)return;const prev=locate(step)[0];step+=d;showStep();save();if($('voice').checked){const[l,i]=locate(step),L=layers[l];if(L.seq[i]!=null)say((l!==prev?'Cambia al hilo '+cname(L.color)+'. ':'')+(L.seq[i]+1))}}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u)}catch(e){}}
 function stopAuto(){if(autoT){clearInterval(autoT);autoT=null}$('auto').textContent='Iniciar'}
 
-function seqText(){const L=['STRING ART - secuencia de clavos','Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm · '+params.nails+' clavos · '+(seq.length-1)+' hilos','Hilo aproximado: '+Math.ceil(threadM()*1.1)+' m (con 10 % extra)','Clavo 1 = '+(params.shape==='circle'?'arriba':'esquina superior izquierda')+'; numeración en el sentido de las agujas del reloj.','Ata el hilo en el clavo '+(seq[0]+1)+' y sigue:',''];
- for(let i=0;i<seq.length;i+=10){L.push(('Pasos '+(i+1)+'-'+Math.min(seq.length,i+10)+':').padEnd(18)+seq.slice(i,i+10).map(v=>String(v+1).padStart(4)).join(''))}return L.join('\n')}
+function seqText(){const L=['STRING ART - secuencia de clavos','Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm · '+params.nails+' clavos · '+totalSteps()+' hilos','Hilo aproximado total: '+Math.ceil(totalM()*1.1)+' m (con 10 % extra)','Clavo 1 = '+(params.shape==='circle'?'arriba':'esquina superior izquierda')+'; numeración en el sentido de las agujas del reloj.'];
+ layers.forEach((Y,l)=>{L.push('','=== '+(layers.length>1?'CAPA '+(l+1)+' de '+layers.length+' - ':'')+'hilo '+cname(Y.color)+' ('+Y.color+') - '+(Y.seq.length-1)+' hilos, aprox. '+Math.ceil(lenM(Y)*1.1)+' m ===','Ata el hilo en el clavo '+(Y.seq[0]+1)+' y sigue:','');
+  for(let i=0;i<Y.seq.length;i+=10)L.push(('Pasos '+(i+1)+'-'+Math.min(Y.seq.length,i+10)+':').padEnd(18)+Y.seq.slice(i,i+10).map(v=>String(v+1).padStart(5)).join(''))});return L.join('\n')}
 
 async function saveFile(name,data,msg){const el=$(msg);el.textContent='';
  try{const d=window.claude&&window.claude.use&&await window.claude.use('downloads');if(d){await d.save({filename:name,data});return}}catch(e){if(e&&e.code==='declined')return}
  try{const b=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
  catch(e){el.textContent='No se pudo guardar el archivo en este navegador.'}}
-function pdf(full,withSeq){if(!window.jspdf)throw new Error('La librería PDF aún está cargando; prueba en unos segundos.');const{jsPDF}=window.jspdf,S=params.size*10,n=pts.length/2,pad=15,T=S+2*pad,ol=outline();let doc;
+
+function pdf(full,withSeq){if(!window.jspdf)throw new Error('La librería PDF aún está cargando o no hay conexión; prueba en unos segundos.');const{jsPDF}=window.jspdf,S=params.size*10,n=pts.length/2,pad=15,T=S+2*pad,ol=outline(),sp=spacingMM(),ev=nice(4.5/sp),cs=Math.min(1.8,sp*.4),dr=Math.min(.6,sp*.22);let doc;
  const win=(wx,wy,ww,wh,ox,oy)=>{const inW=(x,y)=>x>=wx&&x<=wx+ww&&y>=wy&&y<=wy+wh,P=(x,y)=>[ox+x-wx,oy+y-wy];
   doc.setDrawColor(160);doc.setLineWidth(.2);doc.setFontSize(5);doc.setTextColor(140);
   for(let gx=0;gx<=S+.1;gx+=50)for(let gy=0;gy<=S+.1;gy+=50)if(inW(gx,gy)){const[a,b]=P(gx,gy);doc.line(a-4,b,a+4,b);doc.line(a,b-4,a,b+4);doc.text((gx/10)+','+(gy/10),a+1,b-1)}
   doc.setDrawColor(150);doc.setLineWidth(.25);for(let i=1;i<ol.length;i++){const p=ol[i-1],q=ol[i];if(inW(p[0],p[1])&&inW(q[0],q[1])){const[a,b]=P(p[0],p[1]),[c,d]=P(q[0],q[1]);doc.line(a,b,c,d)}}
-  doc.setFontSize(6.5);for(let i=0;i<n;i++){const[x,y]=mmOf(i);if(!inW(x,y))continue;const[a,b]=P(x,y),[ux,uy]=outward(i),r=i===0;
-   doc.setFillColor(r?215:20,r?38:20,r?61:20);doc.setDrawColor(r?215:20,r?38:20,r?61:20);doc.circle(a,b,.6,'F');doc.setLineWidth(.12);doc.line(a-1.8,b,a+1.8,b);doc.line(a,b-1.8,a,b+1.8);
-   doc.setTextColor(r?215:20,r?38:20,r?61:20);doc.text(String(i+1),a+ux*4.6,b+uy*4.6+.8,{align:'center'})}};
+  doc.setFontSize(6.5);for(let i=0;i<n;i++){const[x,y]=mmOf(i);if(!inW(x,y))continue;const[a,b]=P(x,y),[ux,uy]=outward(i),r=i===0,c=r?[215,38,61]:[20,20,20];
+   doc.setFillColor(...c);doc.setDrawColor(...c);doc.circle(a,b,r?dr*1.5:dr,'F');doc.setLineWidth(.12);doc.line(a-cs,b,a+cs,b);doc.line(a,b-cs,a,b+cs);
+   if(i%ev===0||r){doc.setTextColor(...c);doc.text(String(i+1),a+ux*4.6,b+uy*4.6+.8,{align:'center'})}}};
  const ruler=(x,y)=>{doc.setDrawColor(0);doc.setLineWidth(.3);doc.line(x,y,x+50,y);for(let i=0;i<=5;i++)doc.line(x+i*10,y-1.5,x+i*10,y+1.5);doc.setFontSize(6);doc.setTextColor(0);doc.text('5 cm - comprueba que mide exactamente 5 cm',x,y+4)};
- if(full){doc=new jsPDF({unit:'mm',format:[T,T+12]});win(-pad,-pad,T,T,0,0);ruler(10,T+4);doc.setFontSize(7);doc.text('Plantilla '+params.size+' cm · '+n+' clavos · imprimir al 100 %',T-10,T+4,{align:'right'});return doc}
+ const lbl=ev>1?' (número cada '+ev+' clavos)':'';
+ if(full){doc=new jsPDF({unit:'mm',format:[T,T+12]});win(-pad,-pad,T,T,0,0);ruler(10,T+4);doc.setFontSize(7);doc.text('Plantilla '+params.size+' cm · '+n+' clavos'+lbl+' · imprimir al 100 %',T-10,T+4,{align:'right'});return doc}
  const cols=T<=190?1:Math.ceil((T-190)/180)+1,rows=T<=277?1:Math.ceil((T-277)/267)+1;doc=new jsPDF({unit:'mm',format:'a4'});
  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(20);doc.text('String Art - plantilla y secuencia',15,22);doc.setFont('helvetica','normal');doc.setFontSize(10);
- const info=['Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm','Clavos: '+n+' (clavo 1 en rojo, numeración en el sentido de las agujas del reloj)','Hilos: '+(seq.length-1),'Hilo aproximado: '+Math.ceil(threadM()*1.1)+' m (con 10 % extra)','Hojas de plantilla: '+cols*rows+' ('+rows+' filas x '+cols+' columnas)'];
+ const info=['Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm','Clavos: '+n+lbl,'Clavo 1 en rojo; numeración en el sentido de las agujas del reloj','Hilos: '+totalSteps()+(layers.length>1?' en '+layers.length+' capas de color':''),'Hilo aproximado: '+Math.ceil(totalM()*1.1)+' m (con 10 % extra)','Hojas de plantilla: '+cols*rows+' ('+rows+' filas x '+cols+' columnas)'];
  info.forEach((t,i)=>doc.text(t,15,32+i*6));try{doc.addImage(out.toDataURL('image/jpeg',.85),'JPEG',115,30,80,80)}catch(e){}
- doc.setFont('helvetica','bold');doc.text('Mapa de montaje',15,72);doc.setFont('helvetica','normal');const cw=Math.min(90/cols,40/rows*1.43,30);
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){doc.setDrawColor(80);doc.rect(15+c*cw,76+r*cw*1.43,cw,cw*1.43);doc.setFontSize(8);doc.text('F'+(r+1)+'C'+(c+1),15+c*cw+cw/2,76+r*cw*1.43+cw*.75,{align:'center'})}
- doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Cómo usarla',15,140);doc.setFont('helvetica','normal');
- const how=['1. Imprime al 100 % (tamaño real, sin "ajustar a la página") y comprueba la regla de 5 cm de cada hoja.','2. Recorta por la línea discontinua y superpón 1 cm con la hoja vecina; alinea las cruces grises (cada 5 cm).','3. Fija la plantilla sobre la madera con cinta, clava un clavo en el centro de cada cruz negra y retira el papel.','4. Ata el hilo en el clavo '+(seq[0]+1)+' y sigue la secuencia de las últimas páginas, rodeando cada clavo.','5. Marca con un lápiz cada fila de 10 que completes para no perderte.'];
- let y=147;for(const t of how){const s=doc.splitTextToSize(t,180);doc.text(s,15,y);y+=s.length*5+2}
+ let y=72;doc.setFont('helvetica','bold');doc.text(layers.length>1?'Capas (tejer en este orden)':'Hilo',15,y);doc.setFont('helvetica','normal');y+=6;
+ layers.forEach((L,l)=>{doc.setFillColor(...hex2(L.color));doc.setDrawColor(120);doc.rect(15,y-3.5,5,5,'FD');doc.text((layers.length>1?(l+1)+'. ':'')+cname(L.color)+' ('+L.color+') - '+(L.seq.length-1)+' hilos, aprox. '+Math.ceil(lenM(L)*1.1)+' m',23,y);y+=6.5});
+ y+=4;doc.setFont('helvetica','bold');doc.text('Mapa de montaje',15,y);doc.setFont('helvetica','normal');y+=4;const cw=Math.min(90/cols,40/rows/1.43,30);
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){doc.setDrawColor(80);doc.rect(15+c*cw,y+r*cw*1.43,cw,cw*1.43);doc.setFontSize(8);doc.text('F'+(r+1)+'C'+(c+1),15+c*cw+cw/2,y+r*cw*1.43+cw*.75,{align:'center'})}
+ y=Math.max(y+rows*cw*1.43+10,118);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Cómo usarla',15,y);doc.setFont('helvetica','normal');y+=7;
+ const how=['1. Imprime al 100 % (tamaño real, sin "ajustar a la página") y comprueba la regla de 5 cm de cada hoja.','2. Recorta por la línea discontinua y superpón 1 cm con la hoja vecina; alinea las cruces grises (cada 5 cm).','3. Fija la plantilla sobre la madera con cinta, clava un clavo en el centro de cada cruz negra y retira el papel.',(layers.length>1?'4. Teje las capas en el orden de la lista. En cada capa ata el hilo de su color en el primer clavo de su secuencia y sigue los números, rodeando cada clavo.':'4. Ata el hilo en el clavo '+(layers[0].seq[0]+1)+' y sigue la secuencia de las últimas páginas, rodeando cada clavo.'),'5. Marca con un lápiz cada fila de 10 que completes para no perderte.'];
+ for(const t of how){const s=doc.splitTextToSize(t,180);doc.text(s,15,y);y+=s.length*5+2}
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){doc.addPage();win(-pad+c*180,-pad+r*267,190,277,10,10);doc.setLineDashPattern([2,2],0);doc.setDrawColor(120);doc.setLineWidth(.2);
   if(c<cols-1)doc.line(190,10,190,287);if(r<rows-1)doc.line(10,277,200,277);doc.setLineDashPattern([],0);
-  doc.setFontSize(8);doc.setTextColor(0);doc.text('Hoja F'+(r+1)+'C'+(c+1)+' (fila '+(r+1)+', columna '+(c+1)+')  ·  la zona tras la línea discontinua se solapa con la hoja vecina',10,293);ruler(150,289.5)}
- if(withSeq){doc.addPage();let y=0,pg=0;const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(0);doc.text('Secuencia de clavos'+(pg?' (cont.)':'')+' - empieza en el clavo '+(seq[0]+1),12,14);doc.setFont('courier','normal');doc.setFontSize(10);y=24;pg++};head();
-  for(let i=0;i<seq.length;i+=10){if(y>287){doc.addPage();head()}doc.setTextColor(120);doc.text((i+1)+'-'+Math.min(seq.length,i+10),12,y);doc.setTextColor(0);seq.slice(i,i+10).forEach((v,j)=>doc.text(String(v+1),52+j*15.5,y,{align:'right'}));
-   if((i/10)%10===9){doc.setDrawColor(0);doc.setLineWidth(.3);doc.line(12,y+2,200,y+2)}y+=6.2}}
+  doc.setFontSize(8);doc.setTextColor(0);doc.text('Hoja F'+(r+1)+'C'+(c+1)+' (fila '+(r+1)+', columna '+(c+1)+')  ·  tras la línea discontinua se solapa con la vecina',10,293);ruler(150,289.5)}
+ if(withSeq)layers.forEach((L,l)=>{doc.addPage();let yy=0,pg=0;const head=()=>{doc.setFillColor(...hex2(L.color));doc.setDrawColor(120);doc.rect(12,9.5,5,5,'FD');doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(0);
+   doc.text((layers.length>1?'Capa '+(l+1)+' de '+layers.length+' - ':'')+'hilo '+cname(L.color)+(pg?' (cont.)':' - empieza en el clavo '+(L.seq[0]+1)),20,14);doc.setFont('courier','normal');doc.setFontSize(10);yy=24;pg++};head();
+  for(let i=0;i<L.seq.length;i+=10){if(yy>287){doc.addPage();head()}doc.setTextColor(120);doc.text((i+1)+'-'+Math.min(L.seq.length,i+10),12,yy);doc.setTextColor(0);L.seq.slice(i,i+10).forEach((v,j)=>doc.text(String(v+1),54+j*15.3,yy,{align:'right'}));
+   if((i/10)%10===9){doc.setDrawColor(0);doc.setLineWidth(.3);doc.line(12,yy+2,200,yy+2)}yy+=6.2}});
  return doc}
 async function doPdf(full,msg){$(msg).textContent='Generando PDF…';try{const d=pdf(full,!full);$(msg).textContent='';await saveFile(full?'plantilla-string-art-tamano-real.pdf':'string-art-plantilla-y-secuencia.pdf',d.output('blob'),msg)}catch(e){$(msg).textContent=e.message}}
 
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const k of['prev','tpl','seq','step'])$('p-'+k).hidden=k!==b.dataset.t;if(b.dataset.t==='step')showStep()}));
 ['zoom','contrast','bright'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='zoom')zoom=+$('zoom').value;labels();drawCrop()}));
-['nails','lines','weight','gap','size'].forEach(id=>$(id).addEventListener('input',labels));
-document.querySelectorAll('input[name=shape]').forEach(r=>r.addEventListener('change',()=>{labels();drawCrop()}));
+['weight','gap','size'].forEach(id=>$(id).addEventListener('input',labels));
+for(const[r,nm]of[['nails','nailsN'],['lines','linesN']]){$(r).addEventListener('input',()=>{$(nm).value=$(r).value;labels()});$(nm).addEventListener('input',()=>{$(r).value=$(nm).value;labels()});$(nm).addEventListener('change',()=>{const p=getP();$(nm).value=nm==='nailsN'?p.nails:p.lines})}
+document.querySelectorAll('input[name=shape],input[name=mode]').forEach(r=>r.addEventListener('change',()=>{labels();drawCrop()}));
+$('pal').addEventListener('input',e=>{const i=+e.target.dataset.i;if(e.target.type==='color'&&HEX.test(e.target.value)){pal[i]=e.target.value;e.target.nextElementSibling.textContent=cname(pal[i])}});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b&&pal.length>1){pal.splice(+b.dataset.x,1);renderPal()}});
+$('pal').addEventListener('change',contrastNote);$('thread').addEventListener('input',contrastNote);$('bg').addEventListener('input',contrastNote);
+$('bgp').innerHTML=BGS.map(b=>'<button type="button" data-c="'+b[1]+'" style="background:'+b[1]+'" aria-label="Fondo '+b[0]+'" title="'+b[0]+'"></button>').join('');
+$('bgp').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setBg(b.dataset.c)});
+$('bestbg').addEventListener('click',()=>{const cs=threadCols(getP());let best=BGS[0][1],bv=-1;for(const[,c]of BGS){const v=Math.min(...cs.map(t=>ratio(t,c)));if(v>bv){bv=v;best=c}}setBg(best)});
+$('addc').addEventListener('click',()=>{if(pal.length<8){pal.push(['#18161a','#ffffff','#2a9d4b','#f28c28','#7b3fa0','#e8a0bf','#8b5a2b','#4cc9f0'].find(c=>!pal.includes(c))||'#808080');renderPal()}});
+$('autoc').addEventListener('click',()=>{const r=autoPalette(+$('ncol').value);if(r){pal=r;renderPal();$('st').textContent='Colores sacados de la foto. Ajústalos a los hilos que tengas y pulsa Generar.'}else $('st').textContent='No hay suficientes zonas de color distintas del fondo para sacar colores.'});
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{src=img;zoom=1;panX=panY=0;$('zoom').value=1;labels();drawCrop();$('cropnote').textContent='Arrastra la foto para encuadrarla y pulsa Generar.'};img.src=URL.createObjectURL(f)});
 let drag=null;crop.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];crop.setPointerCapture(e.pointerId)});
 crop.addEventListener('pointermove',e=>{if(!drag)return;const base=Math.min(src.width,src.height)/zoom,k=base/crop.clientWidth;panX-=(e.clientX-drag[0])*k/src.width;panY-=(e.clientY-drag[1])*k/src.height;drag=[e.clientX,e.clientY];drawCrop()});
 crop.addEventListener('pointerup',()=>drag=null);crop.addEventListener('pointercancel',()=>drag=null);
 $('gen').addEventListener('click',generate);$('stop').addEventListener('click',done);
 $('sprev').addEventListener('click',()=>go(-1));$('snext').addEventListener('click',()=>go(1));$('sjump').addEventListener('input',e=>{step=+e.target.value;showStep();save()});
-$('auto').addEventListener('click',()=>{if(autoT)return stopAuto();const s=Math.max(2,+$('autos').value||6);autoT=setInterval(()=>{if(step>=seq.length-1)return stopAuto();go(1)},s*1000);$('auto').textContent='Pausar';go(0)});
+$('auto').addEventListener('click',()=>{if(autoT)return stopAuto();const s=Math.max(2,+$('autos').value||6);autoT=setInterval(()=>{if(step>=totalSteps())return stopAuto();go(1)},s*1000);$('auto').textContent='Pausar';go(0)});
 document.addEventListener('keydown',e=>{if($('p-step').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range')return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(seqText());$('msg2').textContent='Secuencia copiada.'}catch(e){$('msg2').textContent='No se pudo copiar en esta vista.'}});
 $('txt').addEventListener('click',()=>saveFile('secuencia-string-art.txt',seqText(),'msg2'));
 $('pdfa4').addEventListener('click',()=>doPdf(false,'msg1'));$('pdfa4b').addEventListener('click',()=>doPdf(false,'msg2'));$('pdffull').addEventListener('click',()=>doPdf(true,'msg1'));
 
-src=sample();labels();drawCrop();
-let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-if(saved&&saved.seq&&saved.seq.length>1&&saved.params){setControls(saved.params);params=saved.params;pts=nailPts(params.shape,params.nails);seq=saved.seq;step=saved.step||1;drawCrop();finish();$('st').textContent='Trabajo guardado recuperado. Sube otra foto para empezar uno nuevo.';$('bar').style.width='100%'}
+src=sample();renderPal();labels();drawCrop();
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');if(!saved){const o=JSON.parse(localStorage.getItem('stringart-v1')||'null');if(o&&o.seq&&o.params)saved={params:Object.assign({mode:'mono',thread:'#18161a',bg:'#ffffff'},o.params),layers:[{color:'#18161a',seq:o.seq}],step:o.step}}}catch(e){}
+const okL=s=>s&&s.params&&Array.isArray(s.layers)&&s.layers.length&&s.layers.every(L=>HEX.test(L.color)&&Array.isArray(L.seq)&&L.seq.length>1&&L.seq.every(v=>Number.isInteger(v)&&v>=0&&v<s.params.nails));
+if(okL(saved)){setControls(saved.params);params=getP();pts=nailPts(params.shape,params.nails);layers=saved.layers.map(L=>({color:L.color,seq:L.seq}));step=saved.step||1;drawCrop();finish();$('st').textContent='Trabajo guardado recuperado. Sube otra foto para empezar uno nuevo.';$('bar').style.width='100%'}
 else generate();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }

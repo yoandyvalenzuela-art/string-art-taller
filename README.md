@@ -8,10 +8,13 @@ Funciona en el PC y en el móvil, y se puede instalar como una app normal.
 ## Qué hace
 
 - **Convierte una foto** en un recorrido de hilo entre clavos, en un marco circular o cuadrado.
+- **Un color o capas de color**: eliges tus colores de hilo (hasta 8) o los saca de la foto; cada color es una capa con su propia secuencia, en el orden en que hay que tejerlas.
+- **Color de fondo** del tablero o lienzo (blanco, crudo, madera, gris, azul noche, negro o el que quieras), con aviso de contraste hilo/fondo y un botón que elige el fondo con más contraste. Hilo blanco sobre fondo negro también funciona.
+- **Amplio margen**: de 20 a 1000 clavos y de 50 a 30 000 hilos.
 - **Plantilla de clavos en PDF a tamaño real**, con cada clavo numerado:
   - repartida en hojas A4 que se solapan 1 cm, con mapa de montaje, cruces de alineación y una regla de 5 cm para comprobar la escala;
   - o en una sola hoja grande para imprenta.
-- **Secuencia de clavos** a seguir (copiar, `.txt` o incluida en el PDF).
+- **Secuencia de clavos** de cada capa (copiar, `.txt` o incluida en el PDF).
 - **Modo paso a paso**: muestra «del clavo X al clavo Y» en grande, resalta el hilo actual, puede leer los números en voz alta y avanzar solo. Recuerda el paso en el que te quedaste.
 - Calcula los **metros de hilo** necesarios.
 - Funciona **sin conexión** una vez abierta la primera vez.
@@ -78,6 +81,7 @@ También puedes abrir `index.html` directamente: funciona igual, pero carga jsPD
 2. Se colocan los clavos alrededor del marco (el clavo 1 arriba o en la esquina superior izquierda, en el sentido de las agujas del reloj).
 3. Desde el clavo actual se prueban todas las líneas posibles y se elige la que pasa por la zona más oscura que queda.
 4. Se «aclara» la imagen a lo largo de esa línea (el hilo ya la cubre) y se repite desde el nuevo clavo.
+5. En capas de color, cada píxel se reparte entre los colores de hilo según lo cerca que está su color de la mezcla fondo→hilo. Cada color recibe su propio mapa y un número de hilos proporcional a lo que aparece en la foto. Las capas se ordenan de la más parecida al fondo a la de más contraste.
 
 El cálculo se hace en un Web Worker para que la interfaz no se congele.
 
@@ -88,6 +92,8 @@ El cálculo se hace en un Web Worker para que la interfaz no se congele.
 | 30 cm | 180–200 | 2000–2500 |
 | 50 cm | 240–288 | 3000–4000 |
 | 70 cm o más | 300–360 | 4000–6000 |
+
+Con muchos clavos (más de 500) o muchos hilos el cálculo puede tardar un rato; la barra muestra el progreso.
 
 Para retratos van mejor las fotos con fondo claro y liso, la cara bien iluminada y algo de contraste.
 
