@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taller de String Art</title>
+<meta name="theme-color" content="#d7263d">
+<meta name="description" content="Crea plantillas de string art: sube una foto y obtén la plantilla de clavos a tamaño real y la secuencia de hilo.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: taller práctico, preciso y cálido
+   IDEA: hoja de patrón de taller: tablero de madera con clavos e hilo
+   PICTURE: el lienzo tejido con hilo, grande, montado en un tablero de abedul
+   COLOUR+TYPE: blanco, hilo negro, tablero de abedul, acento hilo rojo; Archivo + Atkinson Hyperlegible
+   LAYOUT: lienzo grande con pestañas a la izquierda, panel de ajustes a la derecha; apilado en móvil */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141215);--ink:light-dark(#18161a,#efece6);--mute:light-dark(#5d5a60,#a9a4ab);--line:light-dark(#e3dfd6,#2f2b31);--card:light-dark(#ffffff,#1d1a1f);--wood:light-dark(#dcc49a,#5e4831);--red:#d7263d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;text-align:center}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{cursor:default;background:var(--line);border-color:var(--line);color:var(--mute)}
+.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+<style>.top{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;padding:18px max(4vw,16px);border-bottom:1px solid var(--line)}.top h1{font-size:clamp(24px,3vw,32px);font-weight:800}.top p{margin:0;color:var(--mute)}</style>
+<h1>Taller de String Art</h1><p>Foto → plantilla de clavos → secuencia de hilo a seguir</p>
+</header>
+
+<main class="wrap">
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:20px max(4vw,16px) 48px;max-width:1400px;margin:0 auto;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;background:none;border:0;padding:10px 14px;min-height:44px;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;font-weight:700}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.board{background:var(--wood);padding:clamp(10px,2vw,22px);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),0 14px 30px -18px rgba(0,0,0,.5);max-width:820px;width:100%;margin:0 auto}
+.board canvas,.board svg{display:block;width:100%;height:auto;aspect-ratio:1;background:#fff;border-radius:2px}
+.status{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;color:var(--mute);font-size:14px;max-width:820px;width:100%;margin:0 auto}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:820px;width:100%;margin:0 auto}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.pane{display:flex;flex-direction:column;gap:12px}.pane[hidden]{display:none}
+.dl{display:flex;flex-wrap:wrap;gap:8px}
+.note{margin:0;color:var(--mute);font-size:15px;max-width:70ch}
+.msg{margin:0;font-size:15px;color:var(--red);min-height:1.2em}
+.seqgrid{font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:8px;background:var(--card);max-height:620px;overflow:auto}
+.seqgrid .r{display:grid;grid-template-columns:5.5em repeat(10,minmax(0,1fr));gap:4px;padding:5px 12px;border-bottom:1px solid var(--line);font-size:15px}
+.seqgrid .r:nth-child(10n){border-bottom:2px solid var(--ink)}
+.seqgrid .r span{text-align:right}.seqgrid .r .i{color:var(--mute);text-align:left;font-size:13px;white-space:nowrap}
+@media(max-width:600px){.seqgrid .r{grid-template-columns:repeat(5,minmax(0,1fr))}.seqgrid .r .i{grid-column:1/-1}}
+.stepbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:700px){.stepbox{grid-template-columns:minmax(0,1fr)}}
+.big{display:flex;align-items:center;gap:12px;font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(44px,7vw,76px);line-height:1;font-variant-numeric:tabular-nums}
+.big .arr{color:var(--red);font-size:.6em}.big #sto{color:var(--red)}
+.stepinfo{display:flex;flex-direction:column;gap:14px}.stepinfo p{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .btn{flex:1 1 120px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--red)}
+.autos{width:5em!important;display:inline-block}
+</style>
+<section class="stage">
+ <div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-t="prev">Vista previa</button>
+  <button role="tab" aria-selected="false" data-t="tpl">Plantilla de clavos</button>
+  <button role="tab" aria-selected="false" data-t="seq">Secuencia</button>
+  <button role="tab" aria-selected="false" data-t="step">Paso a paso</button>
+ </div>
+
+ <div class="pane" id="p-prev">
+  <div class="board"><canvas id="out" width="1000" height="1000" aria-label="Vista previa del string art"></canvas></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="status"><span id="st">Preparando…</span><span id="stats"></span></div>
+ </div>
+
+ <div class="pane" id="p-tpl" hidden>
+  <div class="board"><svg id="tpl" viewBox="0 0 100 100" aria-label="Plantilla de clavos numerada"></svg></div>
+  <div class="dl">
+   <button class="btn pri" id="pdfa4">PDF en hojas A4, tamaño real</button>
+   <button class="btn" id="pdffull">PDF en una sola hoja (imprenta)</button>
+  </div>
+  <p class="msg" id="msg1"></p>
+  <p class="note">El PDF A4 trae una hoja resumen con el mapa de montaje, la plantilla a escala 1:1 repartida en hojas que se solapan 1 cm y la secuencia completa. Imprime al 100 % («tamaño real», sin ajustar a la página) y comprueba la regla de 5 cm de cada hoja. Pega las hojas alineando las cruces grises, fija la plantilla sobre la madera y clava encima de cada cruz. El clavo 1 va marcado en rojo.</p>
+ </div>
+
+ <div class="pane" id="p-seq" hidden>
+  <div class="dl">
+   <button class="btn" id="copy">Copiar secuencia</button>
+   <button class="btn" id="txt">Descargar .txt</button>
+   <button class="btn pri" id="pdfa4b">PDF completo A4</button>
+  </div>
+  <p class="msg" id="msg2"></p>
+  <p class="note" id="seqhead"></p>
+  <div class="seqgrid" id="seqgrid"></div>
+ </div>
+
+ <div class="pane" id="p-step" hidden>
+  <div class="stepbox">
+   <div class="board"><canvas id="stepc" width="800" height="800" aria-label="Hilo actual resaltado"></canvas></div>
+   <div class="stepinfo">
+    <p class="mute">Paso <b id="sk">1</b> de <span id="sn">0</span></p>
+    <div class="big" aria-live="polite"><span id="sfrom">1</span><span class="arr">→</span><span id="sto">2</span></div>
+    <p class="mute">Lleva el hilo del clavo negro al clavo rojo, rodéalo y sigue.</p>
+    <div class="row"><button class="btn" id="sprev">← Anterior</button><button class="btn pri" id="snext">Siguiente →</button></div>
+    <input type="range" id="sjump" min="1" max="1" value="1" aria-label="Ir a un paso">
+    <label class="chk"><input type="checkbox" id="voice"> Leer el clavo siguiente en voz alta</label>
+    <div class="row"><span>Avance automático cada</span><input type="number" id="autos" class="autos" value="6" min="2" max="60"><span>s</span><button class="btn" id="auto">Iniciar</button></div>
+    <p class="mute small">Atajos: → o espacio, siguiente; ←, anterior. El progreso se guarda en este navegador.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<aside class="panel">
+<style>
+.panel{display:flex;flex-direction:column;gap:16px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.grp h2{font-size:17px;font-weight:600}
+.f{display:flex;flex-direction:column;gap:2px}.f label{display:flex;justify-content:space-between;gap:8px;font-size:15px}.f output{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.f small{color:var(--mute);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
+input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg label{display:flex;justify-content:center;align-items:center;min-height:44px;cursor:pointer;font-weight:700}
+.seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(input:checked){background:var(--ink);color:var(--bg)}.seg label:has(input:focus-visible){outline:3px solid var(--red)}
+.crop{width:100%;aspect-ratio:1;border-radius:6px;touch-action:none;cursor:grab;background:#eee;display:block}
+.act{display:grid;grid-template-columns:2fr 1fr;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--bg)}
+</style>
+ <div class="grp">
+  <h2>1. Tu foto</h2>
+  <canvas id="crop" class="crop" width="320" height="320" aria-label="Encuadre de la foto"></canvas>
+  <small class="mute" id="cropnote">Imagen de ejemplo. Sube una foto y arrástrala para encuadrar.</small>
+  <label class="btn" for="file">Subir foto</label><input type="file" id="file" accept="image/*" hidden>
+  <div class="f"><label for="zoom">Zoom <output id="o-zoom"></output></label><input type="range" id="zoom" min="1" max="4" step=".05" value="1"></div>
+  <div class="f"><label for="contrast">Contraste <output id="o-contrast"></output></label><input type="range" id="contrast" min=".5" max="2.5" step=".05" value="1.3"></div>
+  <div class="f"><label for="bright">Brillo <output id="o-bright"></output></label><input type="range" id="bright" min="-80" max="80" step="1" value="0"></div>
+ </div>
+ <div class="grp">
+  <h2>2. Marco y clavos</h2>
+  <div class="seg" role="radiogroup" aria-label="Forma del marco">
+   <label><input type="radio" name="shape" value="circle" checked>Círculo</label>
+   <label><input type="radio" name="shape" value="square">Cuadrado</label>
+  </div>
+  <div class="f"><label for="size">Tamaño del marco (cm)</label><input type="number" id="size" min="10" max="200" value="50"><small>Diámetro del círculo o lado del cuadrado.</small></div>
+  <div class="f"><label for="nails">Clavos <output id="o-nails"></output></label><input type="range" id="nails" min="100" max="360" step="4" value="240"><small id="spacing"></small></div>
+ </div>
+ <div class="grp">
+  <h2>3. Hilo</h2>
+  <div class="f"><label for="lines">Número de hilos <output id="o-lines"></output></label><input type="range" id="lines" min="500" max="6000" step="100" value="3000"></div>
+  <div class="f"><label for="weight">Intensidad de cada hilo <output id="o-weight"></output></label><input type="range" id="weight" min="10" max="80" step="1" value="30"><small>Más alto si usas hilo grueso; más bajo con hilo fino.</small></div>
+  <div class="f"><label for="gap">Salto mínimo entre clavos <output id="o-gap"></output></label><input type="range" id="gap" min="1" max="40" step="1" value="15"></div>
+ </div>
+ <div class="act"><button class="btn pri" id="gen">Generar</button><button class="btn" id="stop" disabled>Detener</button></div>
+</aside>
+</main>
+
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const N=400, KEY='stringart-v1';
+let src=null,zoom=1,panX=0,panY=0,seq=[],pts=null,params=null,worker=null,step=1,autoT=null;
+const out=$('out'),octx=out.getContext('2d'),crop=$('crop'),cctx=crop.getContext('2d'),stepc=$('stepc'),sctx=stepc.getContext('2d');
+
+function sample(){const c=document.createElement('canvas');c.width=c.height=600;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,600,600);
+ const r=g.createRadialGradient(220,200,10,300,300,260);r.addColorStop(0,'#fafafa');r.addColorStop(.5,'#8a8a8a');r.addColorStop(1,'#0e0e0e');g.fillStyle=r;g.beginPath();g.arc(300,300,215,0,7);g.fill();return c}
+
+function getP(){return{shape:document.querySelector('input[name=shape]:checked').value,size:Math.max(10,+$('size').value||50),nails:+$('nails').value,lines:+$('lines').value,weight:+$('weight').value,gap:+$('gap').value,contrast:+$('contrast').value,bright:+$('bright').value}}
+function setControls(p){for(const k of['size','nails','lines','weight','gap','contrast','bright'])if(p[k]!=null)$(k).value=p[k];const r=document.querySelector('input[name=shape][value='+p.shape+']');if(r)r.checked=true;labels()}
+function labels(){const p=getP();$('o-zoom').textContent=zoom.toFixed(2)+'×';$('o-contrast').textContent=p.contrast.toFixed(2);$('o-bright').textContent=p.bright;$('o-nails').textContent=p.nails;$('o-lines').textContent=p.lines.toLocaleString('es');$('o-weight').textContent=p.weight;$('o-gap').textContent=p.gap+' clavos';
+ const mm=(p.shape==='circle'?Math.PI*p.size*10:4*p.size*10)/p.nails;$('spacing').textContent='Separación entre clavos: '+mm.toFixed(1)+' mm'}
+
+function nailPts(shape,n){const a=new Float32Array(2*n),M=N-1;for(let i=0;i<n;i++){let x,y;if(shape==='circle'){const t=-Math.PI/2+i*2*Math.PI/n;x=M/2+M/2*Math.cos(t);y=M/2+M/2*Math.sin(t)}else{const t=i*4/n,s=Math.floor(t),f=t-s;[x,y]=s===0?[f*M,0]:s===1?[M,f*M]:s===2?[M-f*M,M]:[0,M-f*M]}a[2*i]=x;a[2*i+1]=y}return a}
+
+function drawCrop(){const p=getP(),c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,N,N);
+ const w=src.width,h=src.height,base=Math.min(w,h)/zoom,sx=(w-base)/2+panX*w,sy=(h-base)/2+panY*h;g.drawImage(src,sx,sy,base,base,0,0,N,N);
+ const d=g.getImageData(0,0,N,N),px=d.data,dark=new Float32Array(N*N),M=(N-1)/2;
+ for(let i=0;i<N*N;i++){let v=.299*px[4*i]+.587*px[4*i+1]+.114*px[4*i+2];v=(v-128)*p.contrast+128+p.bright;v=v<0?0:v>255?255:v;
+  let inside=true;if(p.shape==='circle'){const dx=i%N-M,dy=((i/N)|0)-M;inside=dx*dx+dy*dy<=M*M}
+  dark[i]=inside?255-v:0;const q=inside?v:v*.25+150;px[4*i]=px[4*i+1]=px[4*i+2]=q;px[4*i+3]=255}
+ g.putImageData(d,0,0);cctx.drawImage(c,0,0,crop.width,crop.height);return dark}
+
+function workerFn(){self.onmessage=e=>{const{dark,N,pts,lines,weight,gap,sq}=e.data,n=pts.length/2,M=N-1;let cur=0,sent=0;const seq=[0],recent=[];
+ for(let k=0;k<lines;k++){const x0=pts[2*cur],y0=pts[2*cur+1];let best=-1,bs=-1;
+  for(let j=0;j<n;j++){let dd=Math.abs(j-cur);dd=Math.min(dd,n-dd);if(dd<gap||recent.indexOf(j)>=0)continue;const x1=pts[2*j],y1=pts[2*j+1];
+   if(sq&&((Math.abs(x1-x0)<.5&&(x0<.5||x0>M-.5))||(Math.abs(y1-y0)<.5&&(y0<.5||y0>M-.5))))continue;
+   const L=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;if(L<2)continue;const sx=(x1-x0)/L,sy=(y1-y0)/L;let x=x0+.5,y=y0+.5,s=0;
+   for(let t=0;t<=L;t++){s+=dark[(y|0)*N+(x|0)];x+=sx;y+=sy}s/=L+1;if(s>bs){bs=s;best=j}}
+  if(best<0||bs<1)break;
+  const x1=pts[2*best],y1=pts[2*best+1],L=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0,sx=(x1-x0)/L,sy=(y1-y0)/L;let x=x0+.5,y=y0+.5;
+  for(let t=0;t<=L;t++){const i=(y|0)*N+(x|0);dark[i]=Math.max(0,dark[i]-weight);x+=sx;y+=sy}
+  recent.push(cur);if(recent.length>12)recent.shift();cur=best;seq.push(best);
+  if(k%40===0){postMessage({t:'p',add:seq.slice(sent),k:k+1});sent=seq.length}}
+ postMessage({t:'d',add:seq.slice(sent),k:seq.length-1})}}
+const wurl=URL.createObjectURL(new Blob(['('+workerFn.toString()+')()'],{type:'text/javascript'}));
+
+function drawLines(ctx,W,upto,hi){const m=W*.025,sc=(W-2*m)/(N-1),X=i=>m+pts[2*i]*sc,Y=i=>m+pts[2*i+1]*sc;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,W);ctx.strokeStyle='rgba(22,20,24,'+Math.min(.85,params.weight/255*1.3)+')';ctx.lineWidth=Math.max(.6,W/1100);
+ const n=Math.min(upto,seq.length);for(let i=1;i<n;i++){const a=seq[i-1],b=seq[i];ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(b),Y(b));ctx.stroke()}
+ ctx.fillStyle='#9a7a48';const r=Math.max(1.2,W/650);for(let i=0;i<pts.length/2;i++){ctx.beginPath();ctx.arc(X(i),Y(i),r,0,7);ctx.fill()}
+ if(hi!=null&&hi>0&&hi<seq.length){const a=seq[hi-1],b=seq[hi];ctx.strokeStyle='#d7263d';ctx.lineWidth=W/200;ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(b),Y(b));ctx.stroke();
+  ctx.fillStyle='#18161a';ctx.beginPath();ctx.arc(X(a),Y(a),W/80,0,7);ctx.fill();ctx.fillStyle='#d7263d';ctx.beginPath();ctx.arc(X(b),Y(b),W/80,0,7);ctx.fill()}}
+
+function threadM(){const k=params.size*10/(N-1);let L=0;for(let i=1;i<seq.length;i++){const a=seq[i-1],b=seq[i];L+=Math.hypot(pts[2*a]-pts[2*b],pts[2*a+1]-pts[2*b+1])}return L*k/1000}
+function stats(){const m=threadM();$('stats').textContent=params.nails+' clavos · '+(seq.length-1).toLocaleString('es')+' hilos · ≈ '+Math.ceil(m*1.1).toLocaleString('es')+' m de hilo (con 10 % extra)'}
+
+function generate(){stopAuto();if(worker)worker.terminate();const p=getP(),dark=drawCrop();params=p;pts=nailPts(p.shape,p.nails);seq=[];step=1;
+ $('gen').disabled=true;$('stop').disabled=false;$('bar').style.width='0';$('st').textContent='Calculando…';
+ worker=new Worker(wurl);worker.onmessage=e=>{const m=e.data;for(const v of m.add)seq.push(v);drawLines(octx,1000,seq.length);$('bar').style.width=Math.min(100,100*m.k/p.lines)+'%';
+  $('st').textContent='Calculando… '+m.k.toLocaleString('es')+' de '+p.lines.toLocaleString('es')+' hilos';stats();if(m.t==='d')done()};
+ worker.postMessage({dark,N,pts,lines:p.lines,weight:p.weight,gap:p.gap,sq:p.shape==='square'},[dark.buffer])}
+function done(){if(worker){worker.terminate();worker=null}$('gen').disabled=false;$('stop').disabled=true;$('bar').style.width='100%';$('st').textContent='Listo: revisa la plantilla y la secuencia';finish();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({params,seq,step}))}catch(e){}}
+
+function outward(i){const x=pts[2*i],y=pts[2*i+1],M=N-1;if(params.shape==='circle'){const dx=x-M/2,dy=y-M/2,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
+ let ox=0,oy=0;if(x<.5)ox=-1;if(x>M-.5)ox=1;if(y<.5)oy=-1;if(y>M-.5)oy=1;const l=Math.hypot(ox,oy)||1;return[ox/l,oy/l]}
+const mmOf=i=>{const k=params.size*10/(N-1);return[pts[2*i]*k,pts[2*i+1]*k]};
+function outline(){const S=params.size*10,o=[];if(params.shape==='circle'){for(let t=0;t<=720;t++){const a=t*Math.PI/360;o.push([S/2+S/2*Math.cos(a),S/2+S/2*Math.sin(a)])}}else{for(let t=0;t<=800;t++){const u=t/200,s=Math.min(3,Math.floor(u)),f=u-s;o.push(s===0?[f*S,0]:s===1?[S,f*S]:s===2?[S-f*S,S]:[0,S-f*S])}}return o}
+
+function finish(){drawLines(octx,1000,seq.length);stats();
+ const S=params.size*10,n=pts.length/2,every=n>200?5:n>120?2:1;let h='<rect x="-20" y="-20" width="'+(S+40)+'" height="'+(S+40)+'" fill="#fff"/>';
+ h+='<polyline fill="none" stroke="#bbb" stroke-width="'+S/700+'" points="'+outline().map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/>';
+ for(let i=0;i<n;i++){const[x,y]=mmOf(i),[ux,uy]=outward(i),c=i===0?'#d7263d':'#18161a';h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(S/300)+'" fill="'+c+'"/>';
+  if(i%every===0)h+='<text x="'+(x+ux*S/45).toFixed(1)+'" y="'+(y+uy*S/45+S/220).toFixed(1)+'" font-size="'+(S/80)+'" text-anchor="middle" fill="'+c+'" font-family="Atkinson Hyperlegible,sans-serif">'+(i+1)+'</text>'}
+ const t=$('tpl');t.setAttribute('viewBox','-20 -20 '+(S+40)+' '+(S+40));t.innerHTML=h;
+ const rows=[];for(let i=0;i<seq.length;i+=10){const a=seq.slice(i,i+10);rows.push('<div class="r"><span class="i">'+(i+1)+'–'+(i+a.length)+'</span>'+a.map(v=>'<span>'+(v+1)+'</span>').join('')+'</div>')}
+ $('seqgrid').innerHTML=rows.join('');
+ $('seqhead').textContent='Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm, '+params.nails+' clavos, '+(seq.length-1).toLocaleString('es')+' hilos. Ata el hilo en el clavo '+(seq[0]+1)+' y sigue los números en orden. Clavo 1 = '+(params.shape==='circle'?'arriba del todo':'esquina superior izquierda')+', numeración en el sentido de las agujas del reloj.';
+ $('sjump').max=Math.max(1,seq.length-1);$('sn').textContent=(seq.length-1).toLocaleString('es');showStep()}
+
+function showStep(){if(seq.length<2)return;step=Math.max(1,Math.min(seq.length-1,step));$('sk').textContent=step.toLocaleString('es');$('sfrom').textContent=seq[step-1]+1;$('sto').textContent=seq[step]+1;$('sjump').value=step;drawLines(sctx,800,step+1,step)}
+function go(d){step+=d;showStep();save();if($('voice').checked&&seq[step]!=null)say(String(seq[step]+1))}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u)}catch(e){}}
+function stopAuto(){if(autoT){clearInterval(autoT);autoT=null}$('auto').textContent='Iniciar'}
+
+function seqText(){const L=['STRING ART - secuencia de clavos','Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm · '+params.nails+' clavos · '+(seq.length-1)+' hilos','Hilo aproximado: '+Math.ceil(threadM()*1.1)+' m (con 10 % extra)','Clavo 1 = '+(params.shape==='circle'?'arriba':'esquina superior izquierda')+'; numeración en el sentido de las agujas del reloj.','Ata el hilo en el clavo '+(seq[0]+1)+' y sigue:',''];
+ for(let i=0;i<seq.length;i+=10){L.push(('Pasos '+(i+1)+'-'+Math.min(seq.length,i+10)+':').padEnd(18)+seq.slice(i,i+10).map(v=>String(v+1).padStart(4)).join(''))}return L.join('\n')}
+
+async function saveFile(name,data,msg){const el=$(msg);el.textContent='';
+ try{const d=window.claude&&window.claude.use&&await window.claude.use('downloads');if(d){await d.save({filename:name,data});return}}catch(e){if(e&&e.code==='declined')return}
+ try{const b=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+ catch(e){el.textContent='No se pudo guardar el archivo en este navegador.'}}
+function pdf(full,withSeq){if(!window.jspdf)throw new Error('La librería PDF aún está cargando; prueba en unos segundos.');const{jsPDF}=window.jspdf,S=params.size*10,n=pts.length/2,pad=15,T=S+2*pad,ol=outline();let doc;
+ const win=(wx,wy,ww,wh,ox,oy)=>{const inW=(x,y)=>x>=wx&&x<=wx+ww&&y>=wy&&y<=wy+wh,P=(x,y)=>[ox+x-wx,oy+y-wy];
+  doc.setDrawColor(160);doc.setLineWidth(.2);doc.setFontSize(5);doc.setTextColor(140);
+  for(let gx=0;gx<=S+.1;gx+=50)for(let gy=0;gy<=S+.1;gy+=50)if(inW(gx,gy)){const[a,b]=P(gx,gy);doc.line(a-4,b,a+4,b);doc.line(a,b-4,a,b+4);doc.text((gx/10)+','+(gy/10),a+1,b-1)}
+  doc.setDrawColor(150);doc.setLineWidth(.25);for(let i=1;i<ol.length;i++){const p=ol[i-1],q=ol[i];if(inW(p[0],p[1])&&inW(q[0],q[1])){const[a,b]=P(p[0],p[1]),[c,d]=P(q[0],q[1]);doc.line(a,b,c,d)}}
+  doc.setFontSize(6.5);for(let i=0;i<n;i++){const[x,y]=mmOf(i);if(!inW(x,y))continue;const[a,b]=P(x,y),[ux,uy]=outward(i),r=i===0;
+   doc.setFillColor(r?215:20,r?38:20,r?61:20);doc.setDrawColor(r?215:20,r?38:20,r?61:20);doc.circle(a,b,.6,'F');doc.setLineWidth(.12);doc.line(a-1.8,b,a+1.8,b);doc.line(a,b-1.8,a,b+1.8);
+   doc.setTextColor(r?215:20,r?38:20,r?61:20);doc.text(String(i+1),a+ux*4.6,b+uy*4.6+.8,{align:'center'})}};
+ const ruler=(x,y)=>{doc.setDrawColor(0);doc.setLineWidth(.3);doc.line(x,y,x+50,y);for(let i=0;i<=5;i++)doc.line(x+i*10,y-1.5,x+i*10,y+1.5);doc.setFontSize(6);doc.setTextColor(0);doc.text('5 cm - comprueba que mide exactamente 5 cm',x,y+4)};
+ if(full){doc=new jsPDF({unit:'mm',format:[T,T+12]});win(-pad,-pad,T,T,0,0);ruler(10,T+4);doc.setFontSize(7);doc.text('Plantilla '+params.size+' cm · '+n+' clavos · imprimir al 100 %',T-10,T+4,{align:'right'});return doc}
+ const cols=T<=190?1:Math.ceil((T-190)/180)+1,rows=T<=277?1:Math.ceil((T-277)/267)+1;doc=new jsPDF({unit:'mm',format:'a4'});
+ doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(20);doc.text('String Art - plantilla y secuencia',15,22);doc.setFont('helvetica','normal');doc.setFontSize(10);
+ const info=['Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm','Clavos: '+n+' (clavo 1 en rojo, numeración en el sentido de las agujas del reloj)','Hilos: '+(seq.length-1),'Hilo aproximado: '+Math.ceil(threadM()*1.1)+' m (con 10 % extra)','Hojas de plantilla: '+cols*rows+' ('+rows+' filas x '+cols+' columnas)'];
+ info.forEach((t,i)=>doc.text(t,15,32+i*6));try{doc.addImage(out.toDataURL('image/jpeg',.85),'JPEG',115,30,80,80)}catch(e){}
+ doc.setFont('helvetica','bold');doc.text('Mapa de montaje',15,72);doc.setFont('helvetica','normal');const cw=Math.min(90/cols,40/rows*1.43,30);
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){doc.setDrawColor(80);doc.rect(15+c*cw,76+r*cw*1.43,cw,cw*1.43);doc.setFontSize(8);doc.text('F'+(r+1)+'C'+(c+1),15+c*cw+cw/2,76+r*cw*1.43+cw*.75,{align:'center'})}
+ doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Cómo usarla',15,140);doc.setFont('helvetica','normal');
+ const how=['1. Imprime al 100 % (tamaño real, sin "ajustar a la página") y comprueba la regla de 5 cm de cada hoja.','2. Recorta por la línea discontinua y superpón 1 cm con la hoja vecina; alinea las cruces grises (cada 5 cm).','3. Fija la plantilla sobre la madera con cinta, clava un clavo en el centro de cada cruz negra y retira el papel.','4. Ata el hilo en el clavo '+(seq[0]+1)+' y sigue la secuencia de las últimas páginas, rodeando cada clavo.','5. Marca con un lápiz cada fila de 10 que completes para no perderte.'];
+ let y=147;for(const t of how){const s=doc.splitTextToSize(t,180);doc.text(s,15,y);y+=s.length*5+2}
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){doc.addPage();win(-pad+c*180,-pad+r*267,190,277,10,10);doc.setLineDashPattern([2,2],0);doc.setDrawColor(120);doc.setLineWidth(.2);
+  if(c<cols-1)doc.line(190,10,190,287);if(r<rows-1)doc.line(10,277,200,277);doc.setLineDashPattern([],0);
+  doc.setFontSize(8);doc.setTextColor(0);doc.text('Hoja F'+(r+1)+'C'+(c+1)+' (fila '+(r+1)+', columna '+(c+1)+')  ·  la zona tras la línea discontinua se solapa con la hoja vecina',10,293);ruler(150,289.5)}
+ if(withSeq){doc.addPage();let y=0,pg=0;const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(0);doc.text('Secuencia de clavos'+(pg?' (cont.)':'')+' - empieza en el clavo '+(seq[0]+1),12,14);doc.setFont('courier','normal');doc.setFontSize(10);y=24;pg++};head();
+  for(let i=0;i<seq.length;i+=10){if(y>287){doc.addPage();head()}doc.setTextColor(120);doc.text((i+1)+'-'+Math.min(seq.length,i+10),12,y);doc.setTextColor(0);seq.slice(i,i+10).forEach((v,j)=>doc.text(String(v+1),52+j*15.5,y,{align:'right'}));
+   if((i/10)%10===9){doc.setDrawColor(0);doc.setLineWidth(.3);doc.line(12,y+2,200,y+2)}y+=6.2}}
+ return doc}
+async function doPdf(full,msg){$(msg).textContent='Generando PDF…';try{const d=pdf(full,!full);$(msg).textContent='';await saveFile(full?'plantilla-string-art-tamano-real.pdf':'string-art-plantilla-y-secuencia.pdf',d.output('blob'),msg)}catch(e){$(msg).textContent=e.message}}
+
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const k of['prev','tpl','seq','step'])$('p-'+k).hidden=k!==b.dataset.t;if(b.dataset.t==='step')showStep()}));
+['zoom','contrast','bright'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='zoom')zoom=+$('zoom').value;labels();drawCrop()}));
+['nails','lines','weight','gap','size'].forEach(id=>$(id).addEventListener('input',labels));
+document.querySelectorAll('input[name=shape]').forEach(r=>r.addEventListener('change',()=>{labels();drawCrop()}));
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{src=img;zoom=1;panX=panY=0;$('zoom').value=1;labels();drawCrop();$('cropnote').textContent='Arrastra la foto para encuadrarla y pulsa Generar.'};img.src=URL.createObjectURL(f)});
+let drag=null;crop.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];crop.setPointerCapture(e.pointerId)});
+crop.addEventListener('pointermove',e=>{if(!drag)return;const base=Math.min(src.width,src.height)/zoom,k=base/crop.clientWidth;panX-=(e.clientX-drag[0])*k/src.width;panY-=(e.clientY-drag[1])*k/src.height;drag=[e.clientX,e.clientY];drawCrop()});
+crop.addEventListener('pointerup',()=>drag=null);crop.addEventListener('pointercancel',()=>drag=null);
+$('gen').addEventListener('click',generate);$('stop').addEventListener('click',done);
+$('sprev').addEventListener('click',()=>go(-1));$('snext').addEventListener('click',()=>go(1));$('sjump').addEventListener('input',e=>{step=+e.target.value;showStep();save()});
+$('auto').addEventListener('click',()=>{if(autoT)return stopAuto();const s=Math.max(2,+$('autos').value||6);autoT=setInterval(()=>{if(step>=seq.length-1)return stopAuto();go(1)},s*1000);$('auto').textContent='Pausar';go(0)});
+document.addEventListener('keydown',e=>{if($('p-step').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range')return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(seqText());$('msg2').textContent='Secuencia copiada.'}catch(e){$('msg2').textContent='No se pudo copiar en esta vista.'}});
+$('txt').addEventListener('click',()=>saveFile('secuencia-string-art.txt',seqText(),'msg2'));
+$('pdfa4').addEventListener('click',()=>doPdf(false,'msg1'));$('pdfa4b').addEventListener('click',()=>doPdf(false,'msg2'));$('pdffull').addEventListener('click',()=>doPdf(true,'msg1'));
+
+src=sample();labels();drawCrop();
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(saved&&saved.seq&&saved.seq.length>1&&saved.params){setControls(saved.params);params=saved.params;pts=nailPts(params.shape,params.nails);seq=saved.seq;step=saved.step||1;drawCrop();finish();$('st').textContent='Trabajo guardado recuperado. Sube otra foto para empezar uno nuevo.';$('bar').style.width='100%'}
+else generate();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
