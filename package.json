@@ -1,0 +1,15 @@
+{
+  "name": "string-art-taller",
+  "version": "1.0.0",
+  "description": "App web para crear plantillas de string art: plantilla de clavos a tamaño real y secuencia de hilo.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "npm run build && python3 -m http.server 8000 --directory dist"
+  },
+  "dependencies": {
+    "jspdf": "2.5.1"
+  },
+  "license": "MIT"
+}

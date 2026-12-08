@@ -30,8 +30,26 @@ Todo se calcula en tu navegador: las fotos no se suben a ningún servidor.
      git branch -M main
      git push -u origin main
      ```
-3. En el repositorio ve a **Settings → Pages**. En *Build and deployment* elige **Deploy from a branch**, rama **main**, carpeta **/ (root)** y guarda.
-4. En uno o dos minutos la app estará en `https://TU_USUARIO.github.io/string-art-taller/`.
+3. En el repositorio ve a **Settings → Pages** y en *Build and deployment → Source* elige **GitHub Actions**. Solo hay que hacerlo una vez.
+4. Cada vez que subas cambios a `main`, GitHub compila la app y la publica solo. Puedes seguir el proceso en la pestaña **Actions** (tarda 1–2 minutos).
+5. La app queda en `https://TU_USUARIO.github.io/string-art-taller/`.
+
+Para volver a publicar sin cambiar nada: **Actions → Build y publicar en GitHub Pages → Run workflow**.
+
+## Build
+
+El build genera la carpeta `dist/`, que es lo que se publica:
+
+- incluye la librería de PDF (jsPDF) dentro de la app, así no depende de internet para crear los PDF;
+- pone una versión única en el service worker (el código del commit), para que los móviles con la app instalada reciban la actualización solos.
+
+Para hacerlo en tu ordenador (necesitas [Node.js](https://nodejs.org) 18 o más reciente):
+
+```bash
+npm install
+npm run build      # crea dist/
+npm run preview    # build + servidor en http://localhost:8000
+```
 
 ## Instalarla como app
 
@@ -39,14 +57,9 @@ Todo se calcula en tu navegador: las fotos no se suben a ningún servidor.
 - **iPhone (Safari):** botón Compartir → *Añadir a pantalla de inicio*.
 - **PC (Chrome o Edge):** icono de instalar en la barra de direcciones.
 
-## Probarla en tu ordenador
+## Probarla sin build
 
-Abre `index.html` directamente en el navegador, o mejor sirve la carpeta (el modo sin conexión necesita https o localhost):
-
-```bash
-python3 -m http.server 8000
-# y abre http://localhost:8000
-```
+También puedes abrir `index.html` directamente: funciona igual, pero carga jsPDF desde internet.
 
 ## Archivos
 
@@ -55,6 +68,8 @@ python3 -m http.server 8000
 | `index.html` | Toda la app (interfaz, algoritmo y generación de PDF) |
 | `manifest.webmanifest` | Datos para instalarla como app |
 | `sw.js` | Service worker: funcionamiento sin conexión |
+| `build.mjs`, `package.json` | Build: genera `dist/` |
+| `.github/workflows/deploy.yml` | Compila y publica en GitHub Pages en cada cambio |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | Iconos |
 
 ## Cómo funciona el algoritmo
@@ -75,10 +90,6 @@ El cálculo se hace en un Web Worker para que la interfaz no se congele.
 | 70 cm o más | 300–360 | 4000–6000 |
 
 Para retratos van mejor las fotos con fondo claro y liso, la cara bien iluminada y algo de contraste.
-
-## Cambios con el service worker
-
-Si modificas archivos, sube la versión en `sw.js` (`string-art-v1` → `string-art-v2`) para que los móviles que ya la tienen instalada descarguen la nueva.
 
 ## Licencia
 

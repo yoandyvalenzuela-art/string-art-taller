@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
-// Sube el número de versión cuando cambies archivos para forzar la actualización.
-const CACHE = 'string-art-v1';
+// npm run build sustituye la versión automáticamente en cada publicación.
+const CACHE = 'string-art-dev'; // el build pone aquí una versión única
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
