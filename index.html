@@ -39,11 +39,11 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
 
 <main class="wrap">
 <style>
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;padding:20px max(4vw,16px) 48px;max-width:1400px;margin:0 auto;align-items:start}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:20px max(4vw,16px) 48px;max-width:1400px;margin:0 auto;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .stage{display:flex;flex-direction:column;gap:12px}
-@media(min-width:901px){.stage.pin{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.stage.pin .board{max-width:min(820px,calc(100vh - 190px))}}
-@media(max-width:900px){.stage.pin{position:sticky;top:0;z-index:5;background:var(--bg);max-height:62vh;overflow:auto;padding:4px 0 8px;border-bottom:1px solid var(--line);box-shadow:0 8px 16px -14px rgba(0,0,0,.5)}.stage.pin .board{max-width:min(100%,42vh)}.stage.pin .bar,.stage.pin .status{max-width:none}}
+@media(min-width:901px){.stage.pin{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.stage.pin .board{max-width:min(820px,calc(100vh - 190px))}.stage.pin .duo{max-width:min(1100px,calc((100vh - 210px)*1.7))}.stage.pin .duo .board{max-width:none}}
+@media(max-width:900px){.stage.pin{position:sticky;top:0;z-index:5;background:var(--bg);max-height:62vh;overflow:auto;padding:4px 0 8px;border-bottom:1px solid var(--line);box-shadow:0 8px 16px -14px rgba(0,0,0,.5)}.stage.pin .board{max-width:min(100%,42vh)}.stage.pin .duo{gap:8px}.stage.pin .duo .board{max-width:none;padding:6px}.stage.pin .bar,.stage.pin .status{max-width:none}}
 .tabs .pinb{margin-left:auto;color:var(--ink)}.tabs .pinb[aria-pressed=false]{color:var(--mute)}
 .tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line)}
 .tabs button{flex:none;background:none;border:0;padding:10px 14px;min-height:44px;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;font-weight:700}
@@ -53,6 +53,10 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
 .status{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;color:var(--mute);font-size:14px;max-width:820px;width:100%;margin:0 auto}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:820px;width:100%;margin:0 auto}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
 .pane{display:flex;flex-direction:column;gap:12px}
+.duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:start;width:100%;max-width:1100px;margin:0 auto}
+.duo .board{max-width:none;margin:0}.ph{margin:0;display:flex;flex-direction:column;gap:6px}.ph figcaption{font-size:13px;color:var(--mute);text-align:center}
+.duo .crop{border:1px solid var(--line);box-shadow:0 10px 24px -18px rgba(0,0,0,.5)}
+#p-prev .bar,#p-prev .status{max-width:1100px}
 .dl{display:flex;flex-wrap:wrap;gap:8px}
 .ord{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:16px;display:flex;flex-direction:column;gap:10px;max-width:820px;width:100%;margin:0 auto}.ord h3{font-size:18px}.ord .pc span{font-size:15px}
 .ordbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.ordbar i{display:block;height:100%;background:var(--red)}
@@ -85,7 +89,10 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
  </div>
 
  <div class="pane" id="p-prev">
-  <div class="board"><canvas id="out" width="1000" height="1000" aria-label="Vista previa del string art"></canvas></div>
+  <div class="duo">
+   <figure class="ph"><canvas id="crop" class="crop" width="400" height="400" aria-label="Tu foto ajustada; arrástrala para encuadrar"></canvas><figcaption id="cropnote">Imagen de ejemplo · sube tu foto</figcaption></figure>
+   <figure class="ph"><div class="board"><canvas id="out" width="1000" height="1000" aria-label="Vista previa del string art"></canvas></div><figcaption>Resultado en hilo</figcaption></figure>
+  </div>
   <div class="bar"><i id="bar"></i></div>
   <div class="status"><span id="st">Preparando…</span><span id="stats"></span></div>
  </div>
@@ -159,10 +166,9 @@ input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-rad
 </style>
  <div class="grp">
   <h2>1. Sube tu foto y elige el marco</h2>
-  <canvas id="crop" class="crop" width="320" height="320" aria-label="Encuadre de la foto"></canvas>
-  <small class="mute" id="cropnote">Imagen de ejemplo. Sube tu foto: la app la analiza y prepara todo sola.</small>
+  <small class="mute">Sube tu foto: la app la analiza y prepara todo sola. Tu foto ajustada se ve arriba, junto al resultado.</small>
   <label class="btn pri" for="file">Subir foto</label><input type="file" id="file" accept="image/*" hidden>
-  <div class="f"><label for="zoom">Zoom <output id="o-zoom"></output></label><input type="range" id="zoom" min="1" max="4" step=".05" value="1"><small>Arrastra la foto en el recuadro para encuadrarla.</small></div>
+  <div class="f"><label for="zoom">Zoom <output id="o-zoom"></output></label><input type="range" id="zoom" min="1" max="4" step=".05" value="1"><small>Arrastra la foto de arriba para encuadrarla.</small></div>
   <div class="seg" role="radiogroup" aria-label="Forma del marco">
    <label><input type="radio" name="shape" value="circle" checked>Círculo</label>
    <label><input type="radio" name="shape" value="square">Cuadrado</label>
@@ -213,7 +219,7 @@ input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-rad
  <div class="grp">
   <h2>Hilo</h2>
   <div class="f"><label for="linesN">Número de hilos <input type="number" id="linesN" min="50" max="30000" value="3000"></label><input type="range" id="lines" min="50" max="30000" step="50" value="3000" aria-label="Número de hilos"><small id="linesnote">En capas de color se reparten entre los colores.</small></div>
-  <div class="f"><label for="weight">Intensidad de cada hilo <output id="o-weight"></output></label><input type="range" id="weight" min="5" max="100" step="1" value="30"><small>Más alto si usas hilo grueso; más bajo con hilo fino.</small></div>
+  <div class="f"><label for="tmm">Grosor del hilo <output id="o-tmm"></output></label><input type="range" id="tmm" min="0.1" max="1.5" step="0.05" value="0.5"><small id="tmmnote"></small></div>
   <div class="f"><label for="gap">Salto mínimo entre clavos <output id="o-gap"></output></label><input type="range" id="gap" min="1" max="100" step="1" value="15"></div>
  </div>
  </details>
@@ -237,6 +243,11 @@ const NAMES=[['negro',[22,22,24]],['blanco',[245,245,242]],['gris',[128,128,128]
 const cname=h=>{const c=hex2(h);let b=NAMES[0],bd=1e9;for(const n of NAMES){const d=d2(c,n[1]);if(d<bd){bd=d;b=n}}return b[0]};
 const clampInt=(v,a,b,d)=>{v=Math.round(+v);return isFinite(v)&&v>0?Math.max(a,Math.min(b,v)):d};
 const fmt=n=>n.toLocaleString('es');
+const tk=()=>mmTxt(params&&params.tmm||.5);
+const mmTxt=v=>(+v).toFixed(2).replace('.',',').replace(/0$/,'')+' mm';
+// Tipos de hilo habituales por grosor (valores aproximados; mira el grosor en la etiqueta).
+function threadHint(t){const k=t<.25?'hilo de coser normal o 1 hebra de mouliné':t<.45?'hilo de coser grueso (tapicería, vaqueros) o perlé nº 8':t<.7?'perlé nº 5 o hilo de algodón de 0,5 mm, el más usado en string art':t<1.1?'perlé nº 3, mouliné de 6 hebras o hilo de algodón de 1 mm':'hilo de crochet grueso, cordón fino o lana fina';
+ return 'Equivale aprox. a '+k+'. Al comprar, busca el grosor en mm en la etiqueta.'}
 const BGS=[['blanco','#ffffff'],['crudo','#f1e9d8'],['madera','#c9a27a'],['gris','#8c8c8c'],['azul noche','#1b2340'],['negro','#141414']];
 const lum=h=>{const c=hex2(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
@@ -249,11 +260,11 @@ function setBg(c){$('bg').value=c;contrastNote();$('st').textContent=$('live').c
 function sample(){const c=document.createElement('canvas');c.width=c.height=600;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,600,600);
  const r=g.createRadialGradient(225,205,10,300,300,250);r.addColorStop(0,'#fff6c4');r.addColorStop(.3,'#f2b705');r.addColorStop(.62,'#d7263d');r.addColorStop(.85,'#2a3f8f');r.addColorStop(1,'#12142b');g.fillStyle=r;g.beginPath();g.arc(300,300,215,0,7);g.fill();return c}
 
-function getP(){const mode=document.querySelector('input[name=mode]:checked').value;return{mode,shape:document.querySelector('input[name=shape]:checked').value,size:clampInt($('size').value,10,300,50),nails:clampInt($('nailsN').value,20,1000,240),lines:clampInt($('linesN').value,50,30000,3000),weight:+$('weight').value,gap:+$('gap').value,contrast:+$('contrast').value,bright:+$('bright').value,thread:$('thread').value,bg:$('bg').value,palette:pal.slice()}}
-function setControls(p){for(const k of['size','weight','gap','contrast','bright'])if(p[k]!=null)$(k).value=p[k];$('nailsN').value=$('nails').value=p.nails;$('linesN').value=$('lines').value=p.lines;
+function getP(){const mode=document.querySelector('input[name=mode]:checked').value;return{mode,shape:document.querySelector('input[name=shape]:checked').value,size:clampInt($('size').value,10,300,50),nails:clampInt($('nailsN').value,20,1000,240),lines:clampInt($('linesN').value,50,30000,3000),tmm:+$('tmm').value,weight:Math.max(3,Math.min(150,Math.round(255*.3*(+$('tmm').value)/(clampInt($('size').value,10,300,50)*10/N)))),gap:+$('gap').value,contrast:+$('contrast').value,bright:+$('bright').value,thread:$('thread').value,bg:$('bg').value,palette:pal.slice()}}
+function setControls(p){for(const k of['size','tmm','gap','contrast','bright'])if(p[k]!=null)$(k).value=p[k];$('nailsN').value=$('nails').value=p.nails;$('linesN').value=$('lines').value=p.lines;
  for(const k of['thread','bg'])if(HEX.test(p[k]||''))$(k).value=p[k];if(Array.isArray(p.palette)){const v=p.palette.filter(h=>HEX.test(h));if(v.length)pal=v.slice(0,8)}
  for(const[n,v]of[['shape',p.shape],['mode',p.mode||'mono']]){const r=document.querySelector('input[name='+n+'][value='+v+']');if(r)r.checked=true}renderPal();labels()}
-function labels(){const p=getP();$('o-zoom').textContent=zoom.toFixed(2)+'×';$('o-contrast').textContent=p.contrast.toFixed(2);$('o-bright').textContent=p.bright;$('o-weight').textContent=p.weight;$('o-gap').textContent=p.gap+' clavos';
+function labels(){const p=getP();$('o-zoom').textContent=zoom.toFixed(2)+'×';$('o-contrast').textContent=p.contrast.toFixed(2);$('o-bright').textContent=p.bright;$('o-tmm').textContent=mmTxt(p.tmm);$('tmmnote').textContent=threadHint(p.tmm);$('o-gap').textContent=p.gap+' clavos';
  const mm=(p.shape==='circle'?Math.PI*p.size*10:4*p.size*10)/p.nails;$('spacing').textContent='Separación entre clavos: '+mm.toFixed(1)+' mm'+(mm<3?' · muy juntos, cuesta clavarlos':'');
  contrastNote();summary();$('monoBox').hidden=p.mode!=='mono';$('colorBox').hidden=p.mode==='mono';$('linesnote').hidden=p.mode==='mono'}
 function renderPal(){setTimeout(contrastNote);$('pal').innerHTML=pal.map((c,i)=>'<div class="pc"><b>'+(i+1)+'</b><input type="color" value="'+c+'" data-i="'+i+'" aria-label="Color '+(i+1)+'"><span>'+cname(c)+'</span><button class="x" data-x="'+i+'" aria-label="Quitar color"'+(pal.length<2?' disabled':'')+'>✕</button></div>').join('');$('addc').disabled=pal.length>=8}
@@ -272,7 +283,7 @@ function autoBC(quiet){const p=getP(),{d}=rawCrop(),px=d.data,H=new Uint32Array(
 // --- Modo sencillo: analiza la foto y propone todos los ajustes ---
 let geoAuto=true,analysis=null,liveT=null;
 function suggestGeo(){const p=getP(),P=p.shape==='circle'?Math.PI*p.size*10:4*p.size*10,dk=analysis?analysis.dark:.5;
- const n=Math.max(120,Math.min(400,Math.round(P/6.5/4)*4)),l=Math.max(1000,Math.min(8000,Math.round(n*(8+14*dk)/100)*100)),g=Math.max(5,Math.min(40,Math.round(n/16)));
+ const n=Math.max(120,Math.min(400,Math.round(P/6.5/4)*4)),l=Math.max(300,Math.min(12000,Math.round(n*(8+14*dk)*Math.pow(.5/p.tmm,.8)/100)*100)),g=Math.max(5,Math.min(40,Math.round(n/16)));
  $('nailsN').value=$('nails').value=n;$('linesN').value=$('lines').value=l;$('gap').value=g;labels()}
 function analyze(){autoBC(true);const p=getP(),{d}=rawCrop(),px=d.data,M=(N-1)/2;let n=0,L=0,C=0;
  for(let i=0;i<N*N;i+=2){if(p.shape==='circle'){const dx=i%N-M,dy=((i/N)|0)-M;if(dx*dx+dy*dy>M*M)continue}const r=px[4*i],g=px[4*i+1],b=px[4*i+2];L+=.299*r+.587*g+.114*b;C+=Math.max(r,g,b)-Math.min(r,g,b);n++}
@@ -340,7 +351,7 @@ function drawAll(ctx,W,li,ii){const m=W*.025,sc=(W-2*m)/(N-1),X=k=>m+pts[2*k]*sc
 function lenM(L){const k=params.size*10/(N-1);let s=0;for(let i=1;i<L.seq.length;i++){const a=L.seq[i-1],b=L.seq[i];s+=Math.hypot(pts[2*a]-pts[2*b],pts[2*a+1]-pts[2*b+1])}return s*k/1000}
 const totalSteps=()=>layers.reduce((s,L)=>s+Math.max(0,L.seq.length-1),0);
 const totalM=()=>layers.reduce((s,L)=>s+lenM(L),0);
-function stats(){$('stats').textContent=(layers.length>1?layers.length+' capas · ':'')+params.nails+' clavos · '+fmt(totalSteps())+' hilos · ≈ '+fmt(Math.ceil(totalM()*1.1))+' m de hilo (con 10 % extra)'}
+function stats(){$('stats').textContent=(layers.length>1?layers.length+' capas · ':'')+params.nails+' clavos · '+fmt(totalSteps())+' hilos · ≈ '+fmt(Math.ceil(totalM()*1.1))+' m de hilo de '+tk()+' (con 10 % extra)'}
 
 function generate(){stopAuto();if(worker)worker.terminate();const p=getP(),img=drawCrop();params=p;pts=nailPts(p.shape,p.nails);step=1;tgt=makeTarget(img);lastBest=null;
  let ms=layerMaps(img,p).filter(x=>x.mass>0);const T0=ms.reduce((s,x)=>s+x.mass,0);ms=ms.filter(x=>x.mass>T0*.01);
@@ -403,8 +414,8 @@ function finish(){drawAll(octx,1000);stats();
   if(i%every===0)h+='<text x="'+(x+ux*S/45).toFixed(1)+'" y="'+(y+uy*S/45+S/220).toFixed(1)+'" font-size="'+(S/80)+'" text-anchor="middle" fill="'+c+'" font-family="Atkinson Hyperlegible,sans-serif">'+(i+1)+'</text>'}
  const t=$('tpl');t.setAttribute('viewBox','-20 -20 '+(S+40)+' '+(S+40));t.innerHTML=h;
  $('seqgrid').innerHTML=layers.map((L,l)=>{const rows=[];for(let i=0;i<L.seq.length;i+=10){const a=L.seq.slice(i,i+10);rows.push('<div class="r'+((i/10)%10===9?' t':'')+'"><span class="i">'+(i+1)+'–'+(i+a.length)+'</span>'+a.map(v=>'<span>'+(v+1)+'</span>').join('')+'</div>')}
-  return '<h3 class="lh"><i class="sw" style="background:'+L.color+'"></i>'+layerName(L,l)+' · '+fmt(L.seq.length-1)+' hilos · ≈ '+fmt(Math.ceil(lenM(L)*1.1))+' m · empieza en el clavo '+(L.seq[0]+1)+'</h3>'+rows.join('')}).join('');
- $('seqhead').textContent='Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm, '+params.nails+' clavos, '+fmt(totalSteps())+' hilos. '+(layers.length>1?'Teje las capas en este orden: '+layers.map((L,l)=>(l+1)+' '+cname(L.color)).join(', ')+'. ':'')+'En cada capa ata el hilo en el primer clavo y sigue los números en orden. Clavo 1 = '+(params.shape==='circle'?'arriba del todo':'esquina superior izquierda')+', numeración en el sentido de las agujas del reloj.';
+  return '<h3 class="lh"><i class="sw" style="background:'+L.color+'"></i>'+layerName(L,l)+' · '+fmt(L.seq.length-1)+' hilos · ≈ '+fmt(Math.ceil(lenM(L)*1.1))+' m de '+tk()+' · empieza en el clavo '+(L.seq[0]+1)+'</h3>'+rows.join('')}).join('');
+ $('seqhead').textContent='Para comprar: hilo de '+tk()+' — '+layers.map(L=>cname(L.color)+' ≈ '+fmt(Math.ceil(lenM(L)*1.1))+' m').join(', ')+'. Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm, '+params.nails+' clavos, '+fmt(totalSteps())+' hilos. '+(layers.length>1?'Teje las capas en este orden: '+layers.map((L,l)=>(l+1)+' '+cname(L.color)).join(', ')+'. ':'')+'En cada capa ata el hilo en el primer clavo y sigue los números en orden. Clavo 1 = '+(params.shape==='circle'?'arriba del todo':'esquina superior izquierda')+', numeración en el sentido de las agujas del reloj.';
  showStep();ordUI()}
 
 function locate(g){for(let l=0;l<layers.length;l++){const n=layers[l].seq.length-1;if(g<=n)return[l,g];g-=n}const l=layers.length-1;return[l,layers[l].seq.length-1]}
@@ -417,7 +428,7 @@ function go(d){if(!layers.length)return;const prev=locate(step)[0];step+=d;showS
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u)}catch(e){}}
 function stopAuto(){if(autoT){clearInterval(autoT);autoT=null}$('auto').textContent='Iniciar'}
 
-function seqText(){const L=['STRING ART - secuencia de clavos','Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm · '+params.nails+' clavos · '+totalSteps()+' hilos','Hilo aproximado total: '+Math.ceil(totalM()*1.1)+' m (con 10 % extra)','Clavo 1 = '+(params.shape==='circle'?'arriba':'esquina superior izquierda')+'; numeración en el sentido de las agujas del reloj.'];
+function seqText(){const L=['STRING ART - secuencia de clavos','Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm · '+params.nails+' clavos · '+totalSteps()+' hilos','Grosor del hilo: '+tk()+' · total aprox. '+Math.ceil(totalM()*1.1)+' m (con 10 % extra)','Clavo 1 = '+(params.shape==='circle'?'arriba':'esquina superior izquierda')+'; numeración en el sentido de las agujas del reloj.'];
  layers.forEach((Y,l)=>{L.push('','=== '+(layers.length>1?'CAPA '+(l+1)+' de '+layers.length+' - ':'')+'hilo '+cname(Y.color)+' ('+Y.color+') - '+(Y.seq.length-1)+' hilos, aprox. '+Math.ceil(lenM(Y)*1.1)+' m ===','Ata el hilo en el clavo '+(Y.seq[0]+1)+' y sigue:','');
   for(let i=0;i<Y.seq.length;i+=10)L.push(('Pasos '+(i+1)+'-'+Math.min(Y.seq.length,i+10)+':').padEnd(18)+Y.seq.slice(i,i+10).map(v=>String(v+1).padStart(5)).join(''))});return L.join('\n')}
 
@@ -439,9 +450,9 @@ function pdf(full,withSeq){if(!window.jspdf)throw new Error('La librería PDF a�
  if(full){doc=new jsPDF({unit:'mm',format:[T,T+12]});win(-pad,-pad,T,T,0,0);ruler(10,T+4);doc.setFontSize(7);doc.text('Plantilla '+params.size+' cm · '+n+' clavos'+lbl+' · imprimir al 100 %',T-10,T+4,{align:'right'});return doc}
  const cols=T<=190?1:Math.ceil((T-190)/180)+1,rows=T<=277?1:Math.ceil((T-277)/267)+1;doc=new jsPDF({unit:'mm',format:'a4'});
  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(20);doc.text('String Art - plantilla y secuencia',15,22);doc.setFont('helvetica','normal');doc.setFontSize(10);
- const info=['Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm','Clavos: '+n+lbl,'Clavo 1 en rojo; numeración en el sentido de las agujas del reloj','Hilos: '+totalSteps()+(layers.length>1?' en '+layers.length+' capas de color':''),'Hilo aproximado: '+Math.ceil(totalM()*1.1)+' m (con 10 % extra)','Hojas de plantilla: '+cols*rows+' ('+rows+' filas x '+cols+' columnas)'];
+ const info=['Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm','Clavos: '+n+lbl,'Clavo 1 en rojo; numeración en el sentido de las agujas del reloj','Hilos: '+totalSteps()+(layers.length>1?' en '+layers.length+' capas de color':''),'Hilo de '+tk()+': aprox. '+Math.ceil(totalM()*1.1)+' m en total (con 10 % extra)','Hojas de plantilla: '+cols*rows+' ('+rows+' filas x '+cols+' columnas)'];
  info.forEach((t,i)=>doc.text(t,15,32+i*6));try{doc.addImage(out.toDataURL('image/jpeg',.85),'JPEG',115,30,80,80)}catch(e){}
- let y=72;doc.setFont('helvetica','bold');doc.text(layers.length>1?'Capas (tejer en este orden)':'Hilo',15,y);doc.setFont('helvetica','normal');y+=6;
+ let y=72;doc.setFont('helvetica','bold');doc.text((layers.length>1?'Capas (tejer en este orden)':'Hilo')+' - grosor '+tk(),15,y);doc.setFont('helvetica','normal');y+=6;
  layers.forEach((L,l)=>{doc.setFillColor(...hex2(L.color));doc.setDrawColor(120);doc.rect(15,y-3.5,5,5,'FD');doc.text((layers.length>1?(l+1)+'. ':'')+cname(L.color)+' ('+L.color+') - '+(L.seq.length-1)+' hilos, aprox. '+Math.ceil(lenM(L)*1.1)+' m',23,y);y+=6.5});
  y+=4;doc.setFont('helvetica','bold');doc.text('Mapa de montaje',15,y);doc.setFont('helvetica','normal');y+=4;const cw=Math.min(90/cols,40/rows/1.43,30);
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){doc.setDrawColor(80);doc.rect(15+c*cw,y+r*cw*1.43,cw,cw*1.43);doc.setFontSize(8);doc.text('F'+(r+1)+'C'+(c+1),15+c*cw+cw/2,y+r*cw*1.43+cw*.75,{align:'center'})}
@@ -460,7 +471,7 @@ async function doPdf(full,msg){$(msg).textContent='Generando PDF…';try{const d
 
 document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button[data-t]').forEach(x=>x.setAttribute('aria-selected',x===b));for(const k of['prev','tpl','seq','step'])$('p-'+k).hidden=k!==b.dataset.t;if(b.dataset.t==='step')showStep()}));
 ['zoom','contrast','bright'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='zoom')zoom=+$('zoom').value;labels();drawCrop()}));
-['weight','gap','size'].forEach(id=>$(id).addEventListener('input',labels));
+['tmm','gap','size'].forEach(id=>$(id).addEventListener('input',labels));
 for(const[r,nm]of[['nails','nailsN'],['lines','linesN']]){$(r).addEventListener('input',()=>{$(nm).value=$(r).value;labels()});$(nm).addEventListener('input',()=>{$(r).value=$(nm).value;labels()});$(nm).addEventListener('change',()=>{const p=getP();$(nm).value=nm==='nailsN'?p.nails:p.lines})}
 document.querySelectorAll('input[name=shape],input[name=mode]').forEach(r=>r.addEventListener('change',()=>{labels();drawCrop()}));
 $('pal').addEventListener('input',e=>{const i=+e.target.dataset.i;if(e.target.type==='color'&&HEX.test(e.target.value)){pal[i]=e.target.value;e.target.nextElementSibling.textContent=cname(pal[i])}});
@@ -472,7 +483,7 @@ $('bestbg').addEventListener('click',()=>{const cs=threadCols(getP());let best=B
 $('addc').addEventListener('click',()=>{if(pal.length<8){pal.push(['#18161a','#ffffff','#2a9d4b','#f28c28','#7b3fa0','#e8a0bf','#8b5a2b','#4cc9f0'].find(c=>!pal.includes(c))||'#808080');renderPal()}});
 $('autoc').addEventListener('click',()=>{const r=autoPalette(+$('ncol').value);if(r){pal=r.cols;renderPal();$('st').textContent='Colores sacados de la foto. Ajústalos a los hilos que tengas y pulsa Generar.'}else $('st').textContent='No hay suficientes zonas de color distintas del fondo para sacar colores.'});
 $('autobc').addEventListener('click',()=>autoBC(false));
-$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{src=img;zoom=1;panX=panY=0;$('zoom').value=1;labels();analyze();drawCrop();$('cropnote').textContent='Foto analizada. Arrástrala para encuadrarla; el resultado se actualiza solo.';generate()};img.src=URL.createObjectURL(f)});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{src=img;zoom=1;panX=panY=0;$('zoom').value=1;labels();analyze();drawCrop();$('cropnote').textContent='Tu foto ajustada · arrástrala para encuadrar';generate()};img.src=URL.createObjectURL(f)});
 let drag=null;crop.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];crop.setPointerCapture(e.pointerId)});
 crop.addEventListener('pointermove',e=>{if(!drag)return;const base=Math.min(src.width,src.height)/zoom,k=base/crop.clientWidth;panX-=(e.clientX-drag[0])*k/src.width;panY-=(e.clientY-drag[1])*k/src.height;drag=[e.clientX,e.clientY];drawCrop()});
 crop.addEventListener('pointerup',()=>{if(drag)schedule();drag=null});crop.addEventListener('pointercancel',()=>drag=null);
@@ -481,7 +492,7 @@ $('bestord').addEventListener('click',()=>{if(tgt&&layers.length>1)autoOrder()})
 $('gen').addEventListener('click',()=>{clearTimeout(liveT);generate()});
 document.querySelector('.panel').addEventListener('change',e=>{const t=e.target;if(['live','file','ncol'].includes(t.id))return;
  if(['nails','nailsN','lines','linesN'].includes(t.id)){geoAuto=false;summary()}
- if((t.id==='size'||t.name==='shape')&&geoAuto)suggestGeo();schedule()});
+ if((t.id==='size'||t.id==='tmm'||t.name==='shape')&&geoAuto)suggestGeo();schedule()});
 for(const id of['autobc','autoc','addc','bestbg'])$(id).addEventListener('click',()=>setTimeout(schedule));
 $('pal').addEventListener('click',e=>{if(e.target.closest('[data-x]'))schedule()});$('bgp').addEventListener('click',e=>{if(e.target.closest('[data-c]'))schedule()});
 $('reanalyze').addEventListener('click',()=>{analyze();drawCrop();clearTimeout(liveT);generate()});
