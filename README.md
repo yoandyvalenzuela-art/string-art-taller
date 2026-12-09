@@ -7,7 +7,10 @@ Funciona en el PC y en el móvil, y se puede instalar como una app normal.
 
 ## Qué hace
 
+- **Modo sencillo**: subes la foto y eliges forma y tamaño del marco. La app analiza la foto y elige sola los clavos, los hilos, uno o varios colores, el fondo, el brillo y el contraste, y genera el resultado. Después puedes cambiarlo todo en «Ajustes avanzados».
+- **Resultado siempre a la vista**: la vista previa se queda fija al bajar por los ajustes (se puede soltar con el botón 📌) y se actualiza sola al cambiar cualquier ajuste.
 - **Convierte una foto** en un recorrido de hilo entre clavos, en un marco circular o cuadrado.
+- **Brillo y contraste automáticos** al subir la foto (o con un botón): lleva las zonas más oscuras a negro y las más claras a blanco, y después puedes retocarlo a mano.
 - **Un color o capas de color**: eliges tus colores de hilo (hasta 8) o los saca de la foto; cada color es una capa con su propia secuencia, en el orden en que hay que tejerlas.
 - **Orden de capas automático**: simula cómo cada capa de hilo tapa a las anteriores, prueba todos los órdenes posibles y elige el que más se parece a la foto. Muestra el parecido aproximado y puedes cambiar el orden a mano con flechas.
 - **Color de fondo** del tablero o lienzo (blanco, crudo, madera, gris, azul noche, negro o el que quieras), con aviso de contraste hilo/fondo y un botón que elige el fondo con más contraste. Hilo blanco sobre fondo negro también funciona.
