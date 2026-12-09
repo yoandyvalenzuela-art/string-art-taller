@@ -51,6 +51,8 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:820px;width:100%;margin:0 auto}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
 .pane{display:flex;flex-direction:column;gap:12px}
 .dl{display:flex;flex-wrap:wrap;gap:8px}
+.ord{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:16px;display:flex;flex-direction:column;gap:10px;max-width:820px;width:100%;margin:0 auto}.ord h3{font-size:18px}.ord .pc span{font-size:15px}
+.ordbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.ordbar i{display:block;height:100%;background:var(--red)}
 .note{margin:0;color:var(--mute);font-size:15px;max-width:70ch}
 .msg{margin:0;font-size:15px;color:var(--red);min-height:1.2em}
 .sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;vertical-align:-3px}
@@ -82,6 +84,13 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--red);out
   <div class="board"><canvas id="out" width="1000" height="1000" aria-label="Vista previa del string art"></canvas></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="status"><span id="st">Preparando…</span><span id="stats"></span></div>
+  <div class="ord" id="ordbox" hidden>
+   <h3>Orden de las capas</h3>
+   <p class="note">La capa 1 se teje primero y queda abajo; cada capa nueva tapa en parte a las anteriores. La app prueba todos los órdenes y elige el que más se parece a la foto. Puedes cambiarlo con las flechas y ver cómo cambia.</p>
+   <div class="pal" id="ordlist"></div>
+   <div class="row"><button class="btn pri" id="bestord">Calcular el mejor orden</button></div>
+   <p class="small" id="ordscore"></p>
+  </div>
  </div>
 
  <div class="pane" id="p-tpl" hidden>
@@ -167,7 +176,7 @@ input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-rad
    <div class="row"><button class="btn" id="addc">Añadir color</button></div>
    <div class="row"><button class="btn" id="autoc">Sacar colores de la foto</button><select id="ncol" aria-label="Cuántos colores" class="btn" style="flex:0 0 auto">
     <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option></select></div>
-   <small class="mute">Usa colores que existan en hilo. Se tejen en el orden de la lista final: primero los más parecidos al fondo, los de más contraste encima.</small>
+   <small class="mute">Usa colores que existan en hilo. Al generar, la app calcula qué capa debe ir encima de cuál para que el resultado se parezca más a la foto.</small>
   </div>
   <div class="crow"><input type="color" id="bg" value="#ffffff" aria-label="Color del fondo"><span>Color del fondo (tablero o lienzo)</span></div>
   <div class="bgp" id="bgp"></div>
@@ -198,6 +207,7 @@ input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-rad
 {
 const $=id=>document.getElementById(id);
 const N=400,KEY='stringart-v2',HEX=/^#[0-9a-f]{6}$/i;
+const R=120;let tgt=null,lastBest=null;
 let src=null,zoom=1,panX=0,panY=0,layers=[],pts=null,params=null,worker=null,step=1,autoT=null,maps=null,lastDraw=0;
 let pal=['#f2b705','#d7263d','#2a6fdb','#1b1f3b'];
 const out=$('out'),octx=out.getContext('2d'),crop=$('crop'),cctx=crop.getContext('2d'),stepc=$('stepc'),sctx=stepc.getContext('2d');
@@ -270,8 +280,8 @@ function workerFn(){self.onmessage=e=>{const{dark,N,pts,lines,weight,gap,sq}=e.d
  postMessage({t:'d',add:seq.slice(sent),k:seq.length-1})}}
 const wurl=URL.createObjectURL(new Blob(['('+workerFn.toString()+')()'],{type:'text/javascript'}));
 
-function drawAll(ctx,W,li,ii){const m=W*.025,sc=(W-2*m)/(N-1),X=k=>m+pts[2*k]*sc,Y=k=>m+pts[2*k+1]*sc,a=Math.min(.85,params.weight/255*1.3),n=pts.length/2;
- ctx.fillStyle=params.bg;ctx.fillRect(0,0,W,W);ctx.lineWidth=Math.max(.6,W/1100);
+function drawAll(ctx,W,li,ii){const m=W*.025,sc=(W-2*m)/(N-1),X=k=>m+pts[2*k]*sc,Y=k=>m+pts[2*k+1]*sc,a=Math.min(1,params.weight/255),n=pts.length/2;
+ ctx.fillStyle=params.bg;ctx.fillRect(0,0,W,W);ctx.lineWidth=(W-2*m)/N;
  layers.forEach((L,l)=>{const cnt=li==null||l<li?L.seq.length:l===li?ii+1:0;if(cnt<2)return;ctx.strokeStyle='rgba('+hex2(L.color)+','+a+')';
   for(let i=1;i<cnt;i++){const p=L.seq[i-1],q=L.seq[i];ctx.beginPath();ctx.moveTo(X(p),Y(p));ctx.lineTo(X(q),Y(q));ctx.stroke()}});
  ctx.fillStyle='#9a7a48';const r=Math.max(.8,Math.min(W/650,Math.PI*W/n*.25));for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(X(i),Y(i),r,0,7);ctx.fill()}
@@ -286,7 +296,7 @@ const totalSteps=()=>layers.reduce((s,L)=>s+Math.max(0,L.seq.length-1),0);
 const totalM=()=>layers.reduce((s,L)=>s+lenM(L),0);
 function stats(){$('stats').textContent=(layers.length>1?layers.length+' capas · ':'')+params.nails+' clavos · '+fmt(totalSteps())+' hilos · ≈ '+fmt(Math.ceil(totalM()*1.1))+' m de hilo (con 10 % extra)'}
 
-function generate(){stopAuto();if(worker)worker.terminate();const p=getP(),img=drawCrop();params=p;pts=nailPts(p.shape,p.nails);step=1;
+function generate(){stopAuto();if(worker)worker.terminate();const p=getP(),img=drawCrop();params=p;pts=nailPts(p.shape,p.nails);step=1;tgt=makeTarget(img);lastBest=null;
  let ms=layerMaps(img,p).filter(x=>x.mass>0);const T0=ms.reduce((s,x)=>s+x.mass,0);ms=ms.filter(x=>x.mass>T0*.01);
  if(!ms.length){layers=[];$('st').textContent='Nada que tejer: el hilo es del mismo color que el fondo o la imagen está vacía.';return}
  ms.sort((a,b)=>a.dist-b.dist);const T=ms.reduce((s,x)=>s+x.mass,0);ms.forEach(x=>x.lines=ms.length===1?p.lines:Math.max(Math.round(p.lines*.04),Math.round(p.lines*x.mass/T)));
@@ -296,8 +306,41 @@ function run(li){if(li>=maps.length)return done();const m=maps[li],L=layers[li],
  worker.onmessage=e=>{const d=e.data;for(const v of d.add)L.seq.push(v);const now=performance.now();if(d.t==='d'||now-lastDraw>180){drawAll(octx,1000);stats();lastDraw=now}
   $('bar').style.width=Math.min(100,100*(before+d.k)/tot)+'%';$('st').textContent='Calculando'+(maps.length>1?' capa '+(li+1)+' de '+maps.length+' ('+cname(L.color)+')':'')+'… '+fmt(before+d.k)+' de '+fmt(tot)+' hilos';if(d.t==='d')run(li+1)};
  worker.postMessage({dark:m.dark,N,pts,lines:m.lines,weight:params.weight,gap:params.gap,sq:params.shape==='square'},[m.dark.buffer])}
-function done(){if(worker){worker.terminate();worker=null}maps=null;layers=layers.filter(L=>L.seq.length>1);$('gen').disabled=false;$('stop').disabled=true;$('bar').style.width='100%';$('st').textContent='Listo: revisa la plantilla y la secuencia';if(layers.length){finish();save()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({params,layers,step}))}catch(e){}}
+function done(){if(worker){worker.terminate();worker=null}maps=null;layers=layers.filter(L=>L.seq.length>1);$('gen').disabled=false;$('stop').disabled=true;$('bar').style.width='100%';$('st').textContent='Listo: revisa la plantilla y la secuencia';if(layers.length){finish();save();if(layers.length>1&&tgt)autoOrder()}}
+function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function save(){try{const tg=tgt?{R,t:b64(Uint8Array.from(tgt.t,v=>Math.round(v))),m:b64(tgt.m)}:null;localStorage.setItem(KEY,JSON.stringify({params,layers:layers.map(L=>({color:L.color,seq:L.seq})),step,tgt:tg,best:lastBest}))}catch(e){}}
+
+// --- Orden de capas: simula cómo cada capa tapa a las anteriores y compara con la foto ---
+function makeTarget(img){const t=new Float32Array(3*R*R),m=new Uint8Array(R*R),f=N/R;
+ for(let y=0;y<R;y++)for(let x=0;x<R;x++){let s0=0,s1=0,s2=0,c=0,ins=0;const x0=Math.floor(x*f),x1=Math.floor((x+1)*f),y0=Math.floor(y*f),y1=Math.floor((y+1)*f);
+  for(let yy=y0;yy<y1;yy++)for(let xx=x0;xx<x1;xx++){const i=yy*N+xx;s0+=img.rgb[3*i];s1+=img.rgb[3*i+1];s2+=img.rgb[3*i+2];c++;ins+=img.mask[i]}
+  const k=y*R+x;t[3*k]=s0/c;t[3*k+1]=s1/c;t[3*k+2]=s2/c;m[k]=ins*2>c?1:0}return{t,m}}
+function cov(L){if(L._cov)return L._cov;const W=600,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d',{willReadFrequently:true}),sc=(W-1)/(N-1);
+ g.strokeStyle='rgba(255,255,255,'+Math.min(1,params.weight/255)+')';g.lineWidth=W/N;
+ for(let i=1;i<L.seq.length;i++){const p=L.seq[i-1],q=L.seq[i];g.beginPath();g.moveTo(pts[2*p]*sc,pts[2*p+1]*sc);g.lineTo(pts[2*q]*sc,pts[2*q+1]*sc);g.stroke()}
+ const d=g.getImageData(0,0,W,W).data,A=new Float32Array(R*R),f=W/R;
+ for(let y=0;y<W;y++){const ry=Math.min(R-1,(y/f)|0);for(let x=0;x<W;x++)A[ry*R+Math.min(R-1,(x/f)|0)]+=d[4*(y*W+x)+3]}
+ const k=1/(255*f*f);for(let i=0;i<R*R;i++)A[i]*=k;Object.defineProperty(L,'_cov',{value:A,enumerable:false});return A}
+function score(order){const B=hex2(params.bg),t=tgt.t,m=tgt.m,cs=order.map(i=>hex2(layers[i].color)),As=order.map(i=>cov(layers[i])),J=As.length;let e=0,n=0;
+ for(let k=0;k<R*R;k++){if(!m[k])continue;let r=B[0],g=B[1],b=B[2];for(let j=0;j<J;j++){const a=As[j][k];if(a>0){const c=cs[j];r+=(c[0]-r)*a;g+=(c[1]-g)*a;b+=(c[2]-b)*a}}
+  const dr=r-t[3*k],dg=g-t[3*k+1],db=b-t[3*k+2];e+=dr*dr+dg*dg+db*db;n++}return Math.sqrt(e/(3*Math.max(1,n)))}
+function bestOrder(){const n=layers.length,idx=[...Array(n).keys()];let best=idx.slice(),bs=score(best);
+ if(n<=7){const a=idx.slice(),perm=l=>{if(l===n){const s=score(a);if(s<bs-1e-9){bs=s;best=a.slice()}return}for(let i=l;i<n;i++){[a[l],a[i]]=[a[i],a[l]];perm(l+1);[a[l],a[i]]=[a[i],a[l]]}};perm(0)}
+ else{let imp=true;while(imp){imp=false;for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const a=best.slice();a.splice(j,0,a.splice(i,1)[0]);const s=score(a);if(s<bs-1e-9){bs=s;best=a;imp=true}}}}
+ return{order:best,rmse:bs}}
+const pct=r=>Math.max(0,Math.min(100,Math.round(100*(1-r/255))));
+const ident=()=>[...Array(layers.length).keys()];
+function applyOrder(o){layers=o.map(i=>layers[i]);step=1;finish();save()}
+function autoOrder(){const before=score(ident());$('st').textContent='Buscando el mejor orden de capas…';$('bestord').disabled=true;
+ setTimeout(()=>{const r=bestOrder();lastBest=r.rmse;const same=r.order.every((v,i)=>v===i);applyOrder(r.order);$('bestord').disabled=false;
+  $('st').textContent=same||pct(before)>=pct(r.rmse)?'Listo. El orden de capas ya era el mejor (parecido '+pct(r.rmse)+' %).':'Listo. Orden de capas mejorado: parecido '+pct(before)+' % → '+pct(r.rmse)+' %.'},40)}
+function ordUI(){const box=$('ordbox');box.hidden=layers.length<2;if(box.hidden)return;const n=layers.length;
+ $('ordlist').innerHTML=layers.map((L,l)=>'<div class="pc"><b>'+(l+1)+'</b><i class="sw" style="background:'+L.color+'"></i><span>'+cname(L.color)+(l===0?' · abajo, se teje primero':l===n-1?' · arriba, se teje al final':'')+'</span><button class="x" data-u="'+l+'" aria-label="Tejer antes"'+(l===0?' disabled':'')+'>↑</button><button class="x" data-d="'+l+'" aria-label="Tejer después"'+(l===n-1?' disabled':'')+'>↓</button></div>').join('');
+ if(!tgt){$('ordscore').textContent='Para comparar órdenes hace falta la foto: vuelve a generar.';$('bestord').disabled=true;return}
+ $('bestord').disabled=false;const cur=score(ident()),p=pct(cur);let txt='Parecido aproximado con la foto: '+p+' %';
+ if(lastBest!=null)txt+=lastBest<cur-.3?' · el mejor orden da '+pct(lastBest)+' %':' · es el mejor orden ✓';
+ $('ordscore').innerHTML='';$('ordscore').append(txt);const bar=document.createElement('div');bar.className='ordbar';bar.innerHTML='<i style="width:'+p+'%"></i>';$('ordscore').append(bar)}
 
 function outward(i){const x=pts[2*i],y=pts[2*i+1],M=N-1;if(params.shape==='circle'){const dx=x-M/2,dy=y-M/2,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
  let ox=0,oy=0;if(x<.5)ox=-1;if(x>M-.5)ox=1;if(y<.5)oy=-1;if(y>M-.5)oy=1;const l=Math.hypot(ox,oy)||1;return[ox/l,oy/l]}
@@ -316,7 +359,7 @@ function finish(){drawAll(octx,1000);stats();
  $('seqgrid').innerHTML=layers.map((L,l)=>{const rows=[];for(let i=0;i<L.seq.length;i+=10){const a=L.seq.slice(i,i+10);rows.push('<div class="r'+((i/10)%10===9?' t':'')+'"><span class="i">'+(i+1)+'–'+(i+a.length)+'</span>'+a.map(v=>'<span>'+(v+1)+'</span>').join('')+'</div>')}
   return '<h3 class="lh"><i class="sw" style="background:'+L.color+'"></i>'+layerName(L,l)+' · '+fmt(L.seq.length-1)+' hilos · ≈ '+fmt(Math.ceil(lenM(L)*1.1))+' m · empieza en el clavo '+(L.seq[0]+1)+'</h3>'+rows.join('')}).join('');
  $('seqhead').textContent='Marco '+(params.shape==='circle'?'circular':'cuadrado')+' de '+params.size+' cm, '+params.nails+' clavos, '+fmt(totalSteps())+' hilos. '+(layers.length>1?'Teje las capas en este orden: '+layers.map((L,l)=>(l+1)+' '+cname(L.color)).join(', ')+'. ':'')+'En cada capa ata el hilo en el primer clavo y sigue los números en orden. Clavo 1 = '+(params.shape==='circle'?'arriba del todo':'esquina superior izquierda')+', numeración en el sentido de las agujas del reloj.';
- showStep()}
+ showStep();ordUI()}
 
 function locate(g){for(let l=0;l<layers.length;l++){const n=layers[l].seq.length-1;if(g<=n)return[l,g];g-=n}const l=layers.length-1;return[l,layers[l].seq.length-1]}
 function showStep(){const T=totalSteps();if(T<1)return;step=Math.max(1,Math.min(T,step));const[l,i]=locate(step),L=layers[l];
@@ -386,6 +429,8 @@ $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;c
 let drag=null;crop.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];crop.setPointerCapture(e.pointerId)});
 crop.addEventListener('pointermove',e=>{if(!drag)return;const base=Math.min(src.width,src.height)/zoom,k=base/crop.clientWidth;panX-=(e.clientX-drag[0])*k/src.width;panY-=(e.clientY-drag[1])*k/src.height;drag=[e.clientX,e.clientY];drawCrop()});
 crop.addEventListener('pointerup',()=>drag=null);crop.addEventListener('pointercancel',()=>drag=null);
+$('ordlist').addEventListener('click',e=>{const u=e.target.closest('[data-u]'),d=e.target.closest('[data-d]');if(!u&&!d)return;const i=u?+u.dataset.u:+d.dataset.d,j=u?i-1:i+1;if(j<0||j>=layers.length)return;const o=ident();[o[i],o[j]]=[o[j],o[i]];applyOrder(o);$('st').textContent='Orden cambiado a mano.'});
+$('bestord').addEventListener('click',()=>{if(tgt&&layers.length>1)autoOrder()});
 $('gen').addEventListener('click',generate);$('stop').addEventListener('click',done);
 $('sprev').addEventListener('click',()=>go(-1));$('snext').addEventListener('click',()=>go(1));$('sjump').addEventListener('input',e=>{step=+e.target.value;showStep();save()});
 $('auto').addEventListener('click',()=>{if(autoT)return stopAuto();const s=Math.max(2,+$('autos').value||6);autoT=setInterval(()=>{if(step>=totalSteps())return stopAuto();go(1)},s*1000);$('auto').textContent='Pausar';go(0)});
@@ -397,7 +442,7 @@ $('pdfa4').addEventListener('click',()=>doPdf(false,'msg1'));$('pdfa4b').addEven
 src=sample();renderPal();labels();drawCrop();
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');if(!saved){const o=JSON.parse(localStorage.getItem('stringart-v1')||'null');if(o&&o.seq&&o.params)saved={params:Object.assign({mode:'mono',thread:'#18161a',bg:'#ffffff'},o.params),layers:[{color:'#18161a',seq:o.seq}],step:o.step}}}catch(e){}
 const okL=s=>s&&s.params&&Array.isArray(s.layers)&&s.layers.length&&s.layers.every(L=>HEX.test(L.color)&&Array.isArray(L.seq)&&L.seq.length>1&&L.seq.every(v=>Number.isInteger(v)&&v>=0&&v<s.params.nails));
-if(okL(saved)){setControls(saved.params);params=getP();pts=nailPts(params.shape,params.nails);layers=saved.layers.map(L=>({color:L.color,seq:L.seq}));step=saved.step||1;drawCrop();finish();$('st').textContent='Trabajo guardado recuperado. Sube otra foto para empezar uno nuevo.';$('bar').style.width='100%'}
+if(okL(saved)){setControls(saved.params);params=getP();pts=nailPts(params.shape,params.nails);layers=saved.layers.map(L=>({color:L.color,seq:L.seq}));step=saved.step||1;try{const g=saved.tgt;if(g&&g.R===R){const t=unb64(g.t),m=unb64(g.m);if(t.length===3*R*R&&m.length===R*R){tgt={t:Float32Array.from(t),m};lastBest=typeof saved.best==='number'?saved.best:null}}}catch(e){tgt=null}drawCrop();finish();$('st').textContent='Trabajo guardado recuperado. Sube otra foto para empezar uno nuevo.';$('bar').style.width='100%'}
 else generate();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }

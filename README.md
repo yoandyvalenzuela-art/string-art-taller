@@ -9,6 +9,7 @@ Funciona en el PC y en el móvil, y se puede instalar como una app normal.
 
 - **Convierte una foto** en un recorrido de hilo entre clavos, en un marco circular o cuadrado.
 - **Un color o capas de color**: eliges tus colores de hilo (hasta 8) o los saca de la foto; cada color es una capa con su propia secuencia, en el orden en que hay que tejerlas.
+- **Orden de capas automático**: simula cómo cada capa de hilo tapa a las anteriores, prueba todos los órdenes posibles y elige el que más se parece a la foto. Muestra el parecido aproximado y puedes cambiar el orden a mano con flechas.
 - **Color de fondo** del tablero o lienzo (blanco, crudo, madera, gris, azul noche, negro o el que quieras), con aviso de contraste hilo/fondo y un botón que elige el fondo con más contraste. Hilo blanco sobre fondo negro también funciona.
 - **Amplio margen**: de 20 a 1000 clavos y de 50 a 30 000 hilos.
 - **Plantilla de clavos en PDF a tamaño real**, con cada clavo numerado:
@@ -81,7 +82,7 @@ También puedes abrir `index.html` directamente: funciona igual, pero carga jsPD
 2. Se colocan los clavos alrededor del marco (el clavo 1 arriba o en la esquina superior izquierda, en el sentido de las agujas del reloj).
 3. Desde el clavo actual se prueban todas las líneas posibles y se elige la que pasa por la zona más oscura que queda.
 4. Se «aclara» la imagen a lo largo de esa línea (el hilo ya la cubre) y se repite desde el nuevo clavo.
-5. En capas de color, cada píxel se reparte entre los colores de hilo según lo cerca que está su color de la mezcla fondo→hilo. Cada color recibe su propio mapa y un número de hilos proporcional a lo que aparece en la foto. Las capas se ordenan de la más parecida al fondo a la de más contraste.
+5. En capas de color, cada píxel se reparte entre los colores de hilo según lo cerca que está su color de la mezcla fondo→hilo. Cada color recibe su propio mapa y un número de hilos proporcional a lo que aparece en la foto. Después, la app simula el resultado de cada orden posible de las capas (cada capa tapa en parte a las de debajo) y elige el que menos se diferencia de la foto. Con hasta 7 capas prueba todas las combinaciones; con 8 hace una búsqueda por intercambios.
 
 El cálculo se hace en un Web Worker para que la interfaz no se congele.
 
